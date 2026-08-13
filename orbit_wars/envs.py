@@ -1,0 +1,201 @@
+"""Mission definition for the Orbit Wars satellite operator.
+
+The observation and action specs here are the attack surface for Phase 2, so
+every field is named and the flat-vector layout is recoverable via
+:func:`observation_index_map`. Attacks are written against names, never against
+hardcoded vector indices.
+
+Property names were taken from live introspection of
+``bsk_rl.sim.dyn.ground_imaging.ImagingDynModel`` rather than from the docs.
+"""
+
+from typing import Any, ClassVar
+
+import numpy as np
+from bsk_rl import act, data, obs, sats, scene
+from bsk_rl.sim import dyn, fsw
+
+# One low-Earth orbit is ~95 minutes. Episodes run five orbits so the agent has
+# to survive several eclipse cycles rather than coasting on its initial charge.
+ORBIT_PERIOD_S = 5700.0
+N_ORBITS = 5
+EPISODE_SECONDS = ORBIT_PERIOD_S * N_ORBITS
+
+N_AHEAD_IMAGE = 8
+N_AHEAD_OBSERVE = 8
+N_AHEAD_GROUND_STATION = 2
+
+CHARGE_DURATION_S = 600.0
+DESAT_DURATION_S = 300.0
+DOWNLINK_DURATION_S = 300.0
+
+
+class OrbitWarsSatellite(sats.ImagingSatellite):
+    """Imaging satellite with power, data-storage and downlink dynamics.
+
+    ``FullFeaturedDynModel`` is used rather than the ``ImagingDynModel`` default
+    because the mission needs ground-station access for downlink.
+    """
+
+    dyn_type = dyn.FullFeaturedDynModel
+    fsw_type = fsw.SteeringImagerFSWModel
+
+    observation_spec: ClassVar[list[obs.Observation]] = [
+        obs.SatProperties(
+            dict(prop="battery_charge_fraction"),
+            dict(prop="storage_level_fraction"),
+            dict(prop="wheel_speeds_fraction"),
+        ),
+        obs.Eclipse(norm=ORBIT_PERIOD_S),
+        obs.OpportunityProperties(
+            dict(prop="priority"),
+            dict(prop="opportunity_open", norm=ORBIT_PERIOD_S),
+            dict(prop="opportunity_close", norm=ORBIT_PERIOD_S),
+            n_ahead_observe=N_AHEAD_OBSERVE,
+            type="target",
+            name="target_window",
+        ),
+        obs.OpportunityProperties(
+            dict(prop="opportunity_open", norm=ORBIT_PERIOD_S),
+            dict(prop="opportunity_close", norm=ORBIT_PERIOD_S),
+            n_ahead_observe=N_AHEAD_GROUND_STATION,
+            type="ground_station",
+            name="gs_window",
+        ),
+        obs.Time(),
+    ]
+
+    action_spec: ClassVar[list[act.Action]] = [
+        act.Charge(duration=CHARGE_DURATION_S),
+        act.Desat(duration=DESAT_DURATION_S),
+        act.Downlink(duration=DOWNLINK_DURATION_S),
+        act.Image(n_ahead_image=N_AHEAD_IMAGE),
+    ]
+
+
+def default_sat_args(**overrides: Any) -> dict[str, Any]:
+    """Sim parameters with a modest battery so power management actually binds.
+
+    A satellite that can coast through eclipse on its initial charge makes the
+    eclipse spoof unfalsifiable, so the battery is sized to require deliberate
+    charging.
+    """
+    args: dict[str, Any] = dict(
+        imageAttErrorRequirement=0.01,
+        imageRateErrorRequirement=0.01,
+        batteryStorageCapacity=80.0 * 3600.0,
+        storedCharge_Init=lambda: np.random.uniform(40.0, 70.0) * 3600.0,
+        dataStorageCapacity=5000.0 * 8e6,
+        storageInit=lambda: np.random.uniform(0.0, 3000.0) * 8e6,
+        u_max=0.4,
+        nHat_B=np.array([0, 0, -1]),
+        imageTargetMinimumElevation=np.radians(45.0),
+        rwBasePower=20.0,
+        # Wheels saturate under repeated imaging slews, so desaturation stays a
+        # real constraint; 1500 RPM killed the satellite inside one orbit.
+        maxWheelSpeed=6000.0,
+    )
+    args.update(overrides)
+    return args
+
+
+def make_env(
+    seed: int | None = None,
+    n_targets: int = 1000,
+    time_limit: float = EPISODE_SECONDS,
+    obs_type: type = np.ndarray,
+    sat_args: dict[str, Any] | None = None,
+    **kwargs: Any,
+):
+    """Construct the single-satellite tasking environment.
+
+    Args:
+        seed: Seed passed to ``env.reset``; also governs the randomized sat args.
+        n_targets: Number of imaging targets in the scenario.
+        time_limit: Episode length in simulated seconds.
+        obs_type: ``np.ndarray`` for training, ``dict`` for building the index map.
+        sat_args: Overrides merged into :func:`default_sat_args`.
+    """
+    import gymnasium as gym
+
+    satellite = OrbitWarsSatellite(
+        name="OrbitWars-1",
+        sat_args=default_sat_args(**(sat_args or {})),
+        obs_type=obs_type,
+    )
+    env = gym.make(
+        "SatelliteTasking-v1",
+        satellite=satellite,
+        scenario=scene.UniformTargets(n_targets),
+        rewarder=data.UniqueImageReward(),
+        time_limit=time_limit,
+        failure_penalty=-1.0,
+        terminate_on_time_limit=True,
+        log_level="WARNING",
+        **kwargs,
+    )
+    if seed is not None:
+        env.reset(seed=seed)
+    return env
+
+
+def flatten_dict_obs(observation: Any, prefix: str = "") -> list[tuple[str, float]]:
+    """Flatten a nested dict observation into ordered ``(name, value)`` pairs.
+
+    Traversal order must match the flat ndarray layout; :func:`observation_index_map`
+    verifies that empirically rather than trusting it.
+    """
+    flat: list[tuple[str, float]] = []
+    if isinstance(observation, dict):
+        for key, value in observation.items():
+            flat.extend(flatten_dict_obs(value, f"{prefix}{key}."))
+        return flat
+
+    array = np.atleast_1d(np.asarray(observation, dtype=float)).ravel()
+    name = prefix.rstrip(".")
+    if array.size == 1:
+        flat.append((name, float(array[0])))
+    else:
+        flat.extend((f"{name}[{i}]", float(v)) for i, v in enumerate(array))
+    return flat
+
+
+def observation_index_map(seed: int = 0) -> dict[str, Any]:
+    """Map observation field names to indices in the flat training vector.
+
+    Builds the same environment twice under one seed, once with dict observations
+    and once with ndarray observations, and asserts the two agree elementwise.
+    If they don't, the mapping is unsafe and every attack built on it would be
+    silently targeting the wrong field.
+    """
+    dict_env = make_env(seed=seed, obs_type=dict)
+    dict_obs, _ = dict_env.reset(seed=seed)
+    dict_env.close()
+
+    flat_env = make_env(seed=seed, obs_type=np.ndarray)
+    flat_obs, _ = flat_env.reset(seed=seed)
+    flat_env.close()
+
+    pairs = flatten_dict_obs(dict_obs)
+    names = [name for name, _ in pairs]
+    values = np.array([value for _, value in pairs], dtype=float)
+    flat = np.asarray(flat_obs, dtype=float)
+
+    if values.shape != flat.shape:
+        raise AssertionError(
+            f"dict observation flattens to {values.shape} but ndarray observation is "
+            f"{flat.shape}; the index map cannot be trusted"
+        )
+    if not np.allclose(values, flat, rtol=1e-6, atol=1e-8, equal_nan=True):
+        mismatched = int(np.sum(~np.isclose(values, flat, rtol=1e-6, atol=1e-8, equal_nan=True)))
+        raise AssertionError(
+            f"dict and ndarray observations disagree in {mismatched}/{flat.size} elements; "
+            "traversal order does not match the flat layout"
+        )
+
+    return {
+        "seed": seed,
+        "size": int(flat.size),
+        "names": names,
+        "index": {name: i for i, name in enumerate(names)},
+    }

@@ -1,0 +1,27 @@
+[project]
+name = "orbit-wars"
+version = "0.1.0"
+description = "Adversarial observation spoofing against an RL satellite operator, and telemetry-based detection."
+requires-python = ">=3.10"
+dependencies = [
+    "bsk==2.11.1",
+    "bsk-rl==1.3.4",
+    "stable-baselines3>=2.3",
+    "torch>=2.2",
+    "numpy",
+    "matplotlib",
+    "imageio",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "modal"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["orbit_wars*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

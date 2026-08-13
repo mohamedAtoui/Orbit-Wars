@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large training artifacts; metrics/figures under results/ ARE tracked.
+results/**/*.zip
+results/**/*.pt
+results/**/*.pth
+results/**/tb/
+*.mp4
+
+.DS_Store
