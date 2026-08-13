@@ -173,6 +173,16 @@ def make_env(
     """
     import gymnasium as gym
 
+    # Scenario target generation and the randomized sat_args callables draw from
+    # the global NumPy RNG, which env.reset(seed=...) does not control. Without
+    # seeding it here, an episode's reward depends on how many episodes ran
+    # before it in the same process: two zero-strength attack cells that should
+    # have been byte-identical disagreed on 5 of 12 episodes. Survival was
+    # unaffected (power dynamics are fixed by the orbit and initial charge) but
+    # reward was not, because the target set itself differed.
+    if seed is not None:
+        np.random.seed(seed)
+
     satellite = OrbitWarsSatellite(
         name="OrbitWars-1",
         sat_args=default_sat_args(**(sat_args or {})),

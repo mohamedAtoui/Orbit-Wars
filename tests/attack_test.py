@@ -38,6 +38,34 @@ def test_zero_strength_reproduces_clean_baseline(index_map):
     assert zero["sim_time_s"] == clean["sim_time_s"]
 
 
+def test_rollouts_are_independent_of_execution_order(index_map):
+    """A seed must give the same episode regardless of what ran before it.
+
+    Scenario target generation draws from the global NumPy RNG, which
+    env.reset(seed=...) does not control. Before this was seeded explicitly,
+    reward depended on how many episodes had already run in the process, so two
+    zero-strength cells disagreed on 5 of 12 episodes.
+    """
+    operator = HeuristicOperator(index_map)
+    first = rollout(operator, seed=11)
+
+    # Burn global RNG state the way a preceding grid cell would.
+    for other in (12, 13):
+        rollout(operator, seed=other)
+
+    repeat = rollout(operator, seed=11)
+    assert repeat["reward"] == first["reward"]
+    assert repeat["survived"] == first["survived"]
+
+
+def test_different_attack_types_at_zero_strength_agree(index_map):
+    """Zero-strength cells are the shared baseline for every degradation curve."""
+    operator = HeuristicOperator(index_map)
+    eclipse = rollout(operator, seed=21, attack=EclipseSpoof(index_map, strength=0.0))
+    access = rollout(operator, seed=21, attack=AccessWindowSpoof(index_map, strength=0.0))
+    assert eclipse["reward"] == access["reward"]
+
+
 def test_attack_outside_its_window_is_inert(index_map):
     """An attack scheduled after the episode ends must change nothing."""
     operator = HeuristicOperator(index_map)
