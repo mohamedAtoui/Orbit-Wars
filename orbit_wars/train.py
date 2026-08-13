@@ -58,7 +58,13 @@ def make_training_env(seed: int, rank: int, log_dir: str | None = None):
     """Factory for a single monitored training environment."""
 
     def _init():
+        import torch
         from stable_baselines3.common.monitor import Monitor
+
+        # Each worker runs one single-threaded Basilisk sim. Without this, every
+        # subprocess spawns a full BLAS thread pool and they thrash each other;
+        # measured 45 fps across 16 workers against a ~370 fps ceiling.
+        torch.set_num_threads(1)
 
         env = MissionOutcome(make_env(seed=seed + rank))
         monitor_path = None if log_dir is None else str(Path(log_dir) / f"env{rank}")

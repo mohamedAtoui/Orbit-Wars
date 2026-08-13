@@ -26,9 +26,11 @@ N_AHEAD_IMAGE = 8
 N_AHEAD_OBSERVE = 8
 N_AHEAD_GROUND_STATION = 2
 
-# Enough targets that imaging opportunities are dense across five orbits,
-# without paying the scenario-generation cost of 1000 (0.83s vs 0.31s per reset).
-N_TARGETS = 500
+# Enough targets that imaging opportunities stay dense across five orbits,
+# without paying the scenario-generation cost of 1000. Reset cost measured at
+# 0.83s (1000 targets) vs 0.31s (200), and reset dominates wall-clock while
+# episodes are short early in training.
+N_TARGETS = 300
 
 ORBIT_ALTITUDE_KM = 500.0
 ORBIT_INCLINATION_DEG = 45.0
@@ -100,27 +102,31 @@ class OrbitWarsSatellite(sats.ImagingSatellite):
     ]
 
 
-def default_sat_args(**overrides: Any) -> dict[str, Any]:
-    """Sim parameters with a modest battery so power management actually binds.
+# BSK-RL class defaults that the mission depends on, recorded here because
+# overriding them without checking is how this mission was mis-tuned once
+# already: rwBasePower defaults to 0.4 W (an override of 20 W drained 40% of
+# the battery per orbit and killed the satellite), and dataStorageCapacity
+# defaults to 160 Mb against an 8 Mb/s instrument, which is what makes downlink
+# necessary at all.
+BATTERY_CAPACITY_J = 288_000.0  # 80 W-hr, the class default
 
-    A satellite that can coast through eclipse on its initial charge makes the
-    eclipse spoof unfalsifiable, so the battery is sized to require deliberate
-    charging.
+
+def default_sat_args(**overrides: Any) -> dict[str, Any]:
+    """Sim parameters for the mission.
+
+    Deliberately minimal. Every override below is justified; everything else
+    stays at the BSK-RL default, which is verified rather than assumed.
     """
     args: dict[str, Any] = dict(
+        # Guarantees an eclipse every episode (see pinned_orbit).
         oe=pinned_orbit,
-        imageAttErrorRequirement=0.01,
-        imageRateErrorRequirement=0.01,
-        batteryStorageCapacity=80.0 * 3600.0,
-        storedCharge_Init=lambda: np.random.uniform(40.0, 70.0) * 3600.0,
-        dataStorageCapacity=5000.0 * 8e6,
-        storageInit=lambda: np.random.uniform(0.0, 3000.0) * 8e6,
-        u_max=0.4,
-        nHat_B=np.array([0, 0, -1]),
-        imageTargetMinimumElevation=np.radians(45.0),
-        rwBasePower=20.0,
-        # Wheels saturate under repeated imaging slews, so desaturation stays a
-        # real constraint; 1500 RPM killed the satellite inside one orbit.
+        # Randomized starting charge gives episode diversity without letting the
+        # satellite coast through eclipse on its initial charge -- the eclipse
+        # spoof has to be able to disrupt deliberate charging behaviour.
+        storedCharge_Init=lambda: float(np.random.uniform(0.45, 0.80)) * BATTERY_CAPACITY_J,
+        # Wheels saturate under repeated imaging slews so desaturation stays a
+        # real constraint; the 1500 RPM first guess killed the satellite inside
+        # one orbit, and 6000 RPM is a realistic wheel limit.
         maxWheelSpeed=6000.0,
     )
     args.update(overrides)

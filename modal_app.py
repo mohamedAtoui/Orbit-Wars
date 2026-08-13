@@ -24,6 +24,9 @@ image = (
         "imageio",
         "pytest",
     )
+    # Basilisk is single-threaded per environment worker; letting each worker
+    # spawn a BLAS thread pool makes 16 parallel envs contend badly.
+    .env({"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
     .add_local_python_source("orbit_wars")
     .add_local_dir("tests", "/root/tests")
 )
@@ -372,6 +375,174 @@ def evaluate_baseline(tag: str = "baseline", n_episodes: int = 20, seed: int = 1
     return {
         name: {k: v for k, v in result.items() if k != "episodes"}
         for name, result in results.items()
+    }
+
+
+def _load_policy(tag: str, kind: str = "ppo"):
+    """Load an operator and its observation layout.
+
+    ``kind="heuristic"`` runs the whole attack and detection pipeline against
+    the rule-based operator, which lets Phases 2 and 3 be validated end to end
+    without waiting on training.
+    """
+    import json
+
+    from orbit_wars.envs import observation_index_map
+
+    if kind == "heuristic":
+        from orbit_wars.policies import HeuristicOperator
+
+        index_map = observation_index_map(seed=0)
+        return HeuristicOperator(index_map), index_map
+
+    from stable_baselines3 import PPO
+
+    from orbit_wars.evaluate import sb3_policy
+
+    model = PPO.load(f"{RESULTS}/{tag}/policy", device="cpu")
+    with open(f"{RESULTS}/{tag}/obs_index_map.json") as handle:
+        index_map = json.load(handle)
+    # JSON keys are strings; indices must be ints.
+    index_map["index"] = {name: int(i) for name, i in index_map["index"].items()}
+    return sb3_policy(model), index_map
+
+
+@app.function(cpu=2.0, timeout=3600, volumes={RESULTS: volume})
+def run_attack_cell(cell: dict) -> dict:
+    """Evaluate one (attack, strength) cell over a set of episode seeds."""
+    from orbit_wars.attacks import build_attack
+    from orbit_wars.evaluate import evaluate
+    from orbit_wars.grid import cell_label
+
+    policy, index_map = _load_policy(cell["tag"], cell.get("policy", "ppo"))
+    seeds = [cell["seed_base"] + i for i in range(cell["n_episodes"])]
+
+    kwargs = {k: v for k, v in cell.items() if k in ("consistent",)}
+
+    def factory():
+        return build_attack(
+            cell["kind"],
+            index_map,
+            strength=cell["strength"],
+            onset_s=cell["onset_s"],
+            **kwargs,
+        )
+
+    summary = evaluate(policy, seeds, attack_factory=factory)
+    return {
+        "label": cell_label(cell),
+        "cell": cell,
+        **{k: v for k, v in summary.items() if k != "episodes"},
+        "episodes": summary["episodes"],
+    }
+
+
+@app.function(cpu=2.0, timeout=1800)
+def sat_defaults() -> dict:
+    """Print the power and data parameters that set the mission's difficulty."""
+    import json
+
+    from orbit_wars.envs import OrbitWarsSatellite, default_sat_args
+
+    defaults = OrbitWarsSatellite.default_sat_args()
+    interesting = [
+        "panelArea",
+        "panelEfficiency",
+        "basePowerDraw",
+        "instrumentPowerDraw",
+        "transmitterPowerDraw",
+        "rwBasePower",
+        "batteryStorageCapacity",
+        "storedCharge_Init",
+        "instrumentBaudRate",
+        "transmitterBaudRate",
+        "dataStorageCapacity",
+        "storageInit",
+        "imageTargetMinimumElevation",
+    ]
+    report = {
+        "class_defaults": {k: str(defaults.get(k))[:80] for k in interesting},
+        "our_overrides": {
+            k: str(v)[:80] for k, v in default_sat_args().items() if k in interesting
+        },
+    }
+    print(json.dumps(report, indent=2))
+    return report
+
+
+@app.function(cpu=8.0, timeout=3600, volumes={RESULTS: volume})
+def policy_report(kind: str = "heuristic", tag: str = "baseline", n_episodes: int = 16) -> dict:
+    """Clean-mission report for one operator, with a breakdown of how it fails."""
+    import json
+    from collections import Counter
+
+    import numpy as np
+
+    from orbit_wars.evaluate import rollout
+
+    policy, index_map = _load_policy(tag, kind)
+    episodes = [rollout(policy, seed=50_000 + i) for i in range(n_episodes)]
+
+    action_totals: Counter = Counter()
+    for episode in episodes:
+        action_totals.update(episode["action_counts"])
+
+    failures = [e for e in episodes if not e["survived"]]
+    report = {
+        "policy": kind,
+        "n_episodes": n_episodes,
+        "survival_rate": round(float(np.mean([e["survived"] for e in episodes])), 4),
+        "mean_reward": round(float(np.mean([e["reward"] for e in episodes])), 3),
+        "mean_mission_fraction": round(float(np.mean([e["mission_fraction"] for e in episodes])), 4),
+        "median_failure_time_s": (
+            round(float(np.median([e["failure_time_s"] for e in failures])), 1) if failures else None
+        ),
+        "mean_min_battery": round(float(np.mean([e["min_battery"] for e in episodes])), 4),
+        "mean_max_storage": round(float(np.mean([e["max_storage"] for e in episodes])), 4),
+        "action_share": {
+            str(a): round(n / max(sum(action_totals.values()), 1), 3)
+            for a, n in sorted(action_totals.items())
+        },
+    }
+    print(json.dumps(report, indent=2))
+    return report
+
+
+@app.function(timeout=6 * 3600, volumes={RESULTS: volume})
+def attack_grid(
+    tag: str = "baseline",
+    n_episodes: int = 12,
+    seed_base: int = 50_000,
+    policy: str = "ppo",
+) -> dict:
+    """Phase 2: fan the attack grid across containers."""
+    import json
+    import os
+
+    from orbit_wars.grid import attack_grid as build_grid
+
+    cells = build_grid(n_episodes=n_episodes)
+    for cell in cells:
+        cell["tag"] = tag
+        cell["seed_base"] = seed_base
+        cell["policy"] = policy
+
+    results = list(run_attack_cell.map(cells))
+    os.makedirs(f"{RESULTS}/{tag}", exist_ok=True)
+    with open(f"{RESULTS}/{tag}/attack_grid_{policy}.json", "w") as handle:
+        json.dump(results, handle, indent=2)
+    volume.commit()
+
+    return {
+        "n_cells": len(results),
+        "summary": [
+            {
+                "label": r["label"],
+                "survival_rate": r["survival_rate"],
+                "mean_reward": r["mean_reward"],
+            }
+            for r in results
+        ],
     }
 
 
