@@ -78,7 +78,8 @@ spoof actually **raised** reward, because the satellite imaged more and never ra
 | 45 W-hr | 1.00 | 1.00 | 1.00 | 0.39 |
 | **35 W-hr** | **1.00** | **0.62** | **0.88** | **0.23** |
 
-35 W-hr is the largest margin at which corrupting the awareness feed can still end the mission.
+35 W-hr is the largest capacity tested at which corrupting the awareness feed can still end the
+mission while clean operation survives every episode. Capacities below 35 W-hr were not tested.
 
 ---
 

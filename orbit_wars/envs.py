@@ -103,22 +103,22 @@ class OrbitWarsSatellite(sats.ImagingSatellite):
     ]
 
 
-# BSK-RL class defaults that the mission depends on, recorded here because
-# overriding them without checking is how this mission was mis-tuned once
-# already: rwBasePower defaults to 0.4 W (an override of 20 W drained 40% of
-# the battery per orbit and killed the satellite), and dataStorageCapacity
-# defaults to 160 Mb against an 8 Mb/s instrument, which is what makes downlink
-# necessary at all.
-# Battery sizing is a deliberate mission-design choice, not a default.
+# Two BSK-RL class defaults this mission depends on, recorded because
+# overriding them without checking is how it was mis-tuned once already:
 #
-# The BSK-RL default of 80 W-hr leaves so much margin that the operator ends a
-# clean five-orbit mission having never dropped below 48% charge, and no
-# observation spoof on power can cause failure -- the eclipse spoof actually
-# *raised* reward, because the satellite imaged more and never ran out. That
-# makes the whole experiment vacuous.
+#   rwBasePower          0.4 W    -- a 20 W override burned 40% of the battery
+#                                    per orbit and killed the satellite outright
+#   dataStorageCapacity  160 Mb   -- against an 8 Mb/s instrument, this is what
+#                                    makes downlink necessary at all; a 40 Gb
+#                                    override meant storage never filled and the
+#                                    access-window spoof had nothing to attack
 #
-# Measured survival across battery capacities (heuristic operator, 8 episodes,
-# attack onset at one orbit):
+# Battery capacity, by contrast, is a deliberate design choice rather than a
+# default. At the BSK-RL default of 80 W-hr the operator finishes a clean
+# five-orbit mission having never dropped below 48% charge, and no observation
+# spoof on power can cause failure -- the eclipse spoof actually *raised*
+# reward, because the satellite imaged more and never ran out, which makes the
+# experiment vacuous. Measured (heuristic operator, 8 episodes, onset 1 orbit):
 #
 #   capacity   clean    eclipse@1200s   bias@0.3   clean min battery
 #     80 W-hr   1.00        1.00          1.00           0.48
@@ -126,9 +126,9 @@ class OrbitWarsSatellite(sats.ImagingSatellite):
 #     45 W-hr   1.00        1.00          1.00           0.39
 #     35 W-hr   1.00        0.62          0.88           0.23
 #
-# 35 W-hr is the smallest capacity at which clean operation still survives
-# every episode, while leaving margin thin enough that corrupting the
-# situational-awareness feed can actually end the mission.
+# 35 W-hr is the largest capacity tested at which an observation spoof can still
+# end the mission while clean operation survives every episode. Capacities below
+# 35 W-hr were not tested.
 BATTERY_CAPACITY_J = 35.0 * 3600.0
 
 
