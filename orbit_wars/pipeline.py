@@ -20,8 +20,8 @@ from orbit_wars.envs import ORBIT_PERIOD_S
 from orbit_wars.evaluate import rollout
 from orbit_wars.metrics import (
     aggregate_detection,
-    clean_false_positive_rate,
     episode_detection_metrics,
+    pooled_false_positive_rate,
     threshold_at_alarm_rate,
 )
 
@@ -73,19 +73,17 @@ def run_detection_experiment(
     # for Head A if we were not fixing the alarm budget.
     telemanom_threshold = nonparametric_threshold(np.concatenate(head_a_calib))
 
-    clean_fpr = {
-        "dynamics_residual": [
-            clean_false_positive_rate(t, s, threshold_a)
-            for t, s in zip(calib_telemetry, head_a_calib)
-        ],
-        "random_control": [
-            clean_false_positive_rate(t, s, threshold_control)
-            for t, s in zip(calib_telemetry, control_calib)
-        ],
-        "geometry": [
-            clean_false_positive_rate(t, head_b.score(t), head_b.tolerance_s)
-            for t in calib_telemetry
-        ],
+    geometry_calib = [head_b.score(t) for t in calib_telemetry]
+    clean_rates = {
+        "dynamics_residual": pooled_false_positive_rate(
+            calib_telemetry, head_a_calib, threshold_a
+        ),
+        "random_control": pooled_false_positive_rate(
+            calib_telemetry, control_calib, threshold_control
+        ),
+        "geometry": pooled_false_positive_rate(
+            calib_telemetry, geometry_calib, head_b.tolerance_s
+        ),
     }
 
     results: dict[str, Any] = {
@@ -94,10 +92,7 @@ def run_detection_experiment(
         "threshold_dynamics_residual": round(float(threshold_a), 4),
         "threshold_random_control": round(float(threshold_control), 4),
         "threshold_telemanom_rule_reference": round(float(telemanom_threshold), 4),
-        "clean_alarms_per_hour": {
-            name: round(float(np.mean([r["alarms_per_hour"] for r in rows])), 3)
-            for name, rows in clean_fpr.items()
-        },
+        "clean_alarms_per_hour": clean_rates,
         "attacks": [],
     }
 

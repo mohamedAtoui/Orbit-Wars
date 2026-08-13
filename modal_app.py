@@ -777,33 +777,49 @@ def figures(tag: str = "baseline", policy: str = "ppo") -> dict:
     operator, index_map = _load_policy(tag, policy)
     head_b = GeometryConsistencyDetector(index_map)
 
+    # Which attack to headline depends on the victim: the eclipse spoof halves
+    # the rule-based operator's survival but leaves the trained policy
+    # untouched, so search candidates rather than assuming one.
+    candidates = [
+        ("eclipse", {"strength": 1200.0}),
+        ("resource_bias", {"strength": 0.7, "consistent": True}),
+        ("access_window", {"strength": 5700.0}),
+    ]
+
     chosen = None
-    for seed in range(90_000, 90_030):
-        attacked = rollout(
-            operator,
-            seed=seed,
-            attack=build_attack("eclipse", index_map, strength=1200.0, onset_s=ORBIT_PERIOD_S),
-            record_telemetry=True,
-        )
-        if not attacked["survived"] and attacked["telemetry"]:
+    for kind, params in candidates:
+        for seed in range(90_000, 90_030):
+            attacked = rollout(
+                operator,
+                seed=seed,
+                attack=build_attack(kind, index_map, onset_s=ORBIT_PERIOD_S, **params),
+                record_telemetry=True,
+            )
+            if attacked["survived"] or not attacked["telemetry"]:
+                continue
             clean = rollout(operator, seed=seed, record_telemetry=True)
+            if not clean["survived"]:
+                continue  # the episode must fail *because of* the attack
             times = alarm_times(
                 attacked["telemetry"],
                 head_b.score(attacked["telemetry"]),
                 head_b.tolerance_s,
             )
             after_onset = [t for t in times if t >= ORBIT_PERIOD_S]
-            chosen = (clean, attacked, min(after_onset) if after_onset else None, seed)
+            chosen = (clean, attacked, min(after_onset) if after_onset else None, seed, kind)
+            break
+        if chosen is not None:
             break
 
     if chosen is not None:
-        clean, attacked, alarm, seed = chosen
+        clean, attacked, alarm, seed, kind = chosen
         written["headline_png"] = plot_headline(
-            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.png"
+            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.png", attack_name=kind
         )
         written["headline_gif"] = animate_headline(
-            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.gif"
+            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.gif", attack_name=kind
         )
+        written["headline_attack"] = kind
         written["headline_seed"] = seed
         written["headline_alarm_s"] = alarm
         written["headline_failure_s"] = attacked["failure_time_s"]

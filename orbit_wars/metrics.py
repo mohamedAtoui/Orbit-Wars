@@ -125,6 +125,28 @@ def clean_false_positive_rate(
     }
 
 
+def pooled_false_positive_rate(
+    episodes: list[list[dict[str, Any]]], scores: list[np.ndarray], threshold: float
+) -> float:
+    """Total clean alarms divided by total clean hours.
+
+    This is the quantity threshold_at_alarm_rate targets, so it is the one to
+    report. Averaging per-episode rates instead weights a short failed episode
+    the same as a full five-orbit one, which made a detector calibrated to
+    0.1 alarms/hour appear to be running at 0.266.
+    """
+    total_alarms = 0
+    total_hours = 0.0
+    for telemetry, score in zip(episodes, scores):
+        if len(telemetry) < 2:
+            continue
+        total_alarms += int(np.sum(np.asarray(score) > threshold))
+        total_hours += (
+            float(telemetry[-1]["t"]) - float(telemetry[0]["t"])
+        ) / SECONDS_PER_HOUR
+    return round(total_alarms / total_hours, 4) if total_hours > 0 else float("nan")
+
+
 def aggregate_detection(episode_results: list[dict[str, Any]]) -> dict[str, Any]:
     """Event-wise aggregation across episodes.
 

@@ -13,6 +13,7 @@ from orbit_wars.metrics import (
     aggregate_detection,
     clean_false_positive_rate,
     episode_detection_metrics,
+    pooled_false_positive_rate,
     threshold_at_alarm_rate,
 )
 
@@ -31,6 +32,23 @@ def test_threshold_hits_target_alarm_rate():
     measured = clean_false_positive_rate(telemetry, scores[0], threshold)["alarms_per_hour"]
 
     assert measured == pytest.approx(target, abs=0.15)
+
+
+def test_pooled_rate_matches_calibration_target_with_uneven_episodes():
+    """Episodes differ in length when the satellite fails early.
+
+    Averaging per-episode rates weights a short failed episode the same as a
+    full one, which made a detector calibrated to 0.1 alarms/hour report 0.266.
+    The pooled rate is what the calibration actually targets.
+    """
+    rng = np.random.default_rng(0)
+    episodes = [make_telemetry(200, dt=300.0), make_telemetry(8, dt=300.0)]
+    scores = [rng.normal(size=200), rng.normal(size=8)]
+
+    target = 0.4
+    threshold = threshold_at_alarm_rate(episodes, scores, target)
+    pooled = pooled_false_positive_rate(episodes, scores, threshold)
+    assert pooled == pytest.approx(target, abs=0.1)
 
 
 def test_zero_alarm_budget_sits_above_every_clean_score():

@@ -139,14 +139,29 @@ def plot_detector_comparison(results: dict[str, Any], out_path: str) -> str:
     return out_path
 
 
+ATTACK_LABELS = {
+    "eclipse": "eclipse spoof",
+    "resource_bias": "battery over-report",
+    "access_window": "access-window spoof",
+}
+
+
 def plot_headline(
     clean_episode: dict[str, Any],
     attacked_episode: dict[str, Any],
     alarm_time_s: float | None,
     onset_s: float,
     out_path: str,
+    attack_name: str = "eclipse",
 ) -> str:
-    """The headline figure: battery diving under the spoof, detector firing first."""
+    """The headline figure: battery diving under the spoof.
+
+    When the detector never fires, the figure says so explicitly. For the
+    trained policy the attack that actually causes failure is the consistent
+    battery bias, which is precisely the one no telemetry detector can see, and
+    hiding that would misrepresent the result.
+    """
+    label = ATTACK_LABELS.get(attack_name, attack_name)
     fig, ax = plt.subplots(figsize=(10, 5))
 
     clean = clean_episode["traces"]
@@ -164,7 +179,7 @@ def plot_headline(
         attacked["battery"],
         color="#e4572e",
         linewidth=2,
-        label="battery, eclipse spoof",
+        label=f"battery, {label}",
     )
 
     ax.axvline(onset_s / ORBIT_PERIOD_S, color="#666666", linestyle="--", linewidth=1.2)
@@ -205,12 +220,19 @@ def plot_headline(
                 alpha=0.10,
             )
             ax.set_title(
-                f"Eclipse spoof drains the battery; detector fires {lead:.0f}s "
+                f"{label.capitalize()} drains the battery; detector fires {lead:.0f}s "
                 f"({lead / 60:.0f} min) before failure",
                 fontsize=12,
             )
+        else:
+            ax.set_title(
+                f"{label.capitalize()} drains the battery to mission failure "
+                f"-- no detector alarm at any point",
+                fontsize=12,
+                color="#e4572e",
+            )
     else:
-        ax.set_title("Eclipse spoof: battery response", fontsize=12)
+        ax.set_title(f"{label.capitalize()}: battery response", fontsize=12)
 
     ax.set_xlabel("orbits")
     ax.set_ylabel("battery charge fraction")
@@ -232,9 +254,12 @@ def animate_headline(
     onset_s: float,
     out_path: str,
     fps: int = 12,
+    attack_name: str = "eclipse",
 ) -> str:
     """Animated version of the headline figure, written as a GIF."""
     import imageio.v2 as imageio
+
+    label = ATTACK_LABELS.get(attack_name, attack_name)
 
     clean = clean_episode["traces"]
     attacked = attacked_episode["traces"]
@@ -254,7 +279,7 @@ def animate_headline(
             attacked["battery"][:cut],
             color="#e4572e",
             linewidth=2.2,
-            label="eclipse spoof",
+            label=label,
         )
         now = t_attacked[cut - 1]
 
@@ -276,7 +301,7 @@ def animate_headline(
         ax.set_ylim(0, 1.02)
         ax.set_xlabel("orbits")
         ax.set_ylabel("battery charge fraction")
-        ax.set_title("Orbit Wars: spoofed eclipse timing drains the battery", fontsize=12)
+        ax.set_title(f"Orbit Wars: {label} drives the battery to failure", fontsize=12)
         ax.legend(fontsize=8, frameon=False, loc="lower left")
         _style(ax)
         fig.tight_layout()
