@@ -658,6 +658,87 @@ def detector_run(
     return results
 
 
+@app.function(cpu=4.0, memory=8192, timeout=2 * 3600, volumes={RESULTS: volume})
+def figures(tag: str = "baseline", policy: str = "ppo") -> dict:
+    """Phase 4: degradation curves, detector comparison, and the headline animation."""
+    import json
+    import os
+
+    import numpy as np
+
+    from orbit_wars.attacks import build_attack
+    from orbit_wars.detector import GeometryConsistencyDetector
+    from orbit_wars.envs import ORBIT_PERIOD_S
+    from orbit_wars.evaluate import rollout
+    from orbit_wars.metrics import alarm_times
+    from orbit_wars.viz import (
+        animate_headline,
+        plot_degradation,
+        plot_detector_comparison,
+        plot_headline,
+    )
+
+    out_dir = f"{RESULTS}/{tag}/figures"
+    os.makedirs(out_dir, exist_ok=True)
+    written = {}
+
+    grid_path = f"{RESULTS}/{tag}/attack_grid_{policy}.json"
+    if os.path.exists(grid_path):
+        with open(grid_path) as handle:
+            written["degradation"] = plot_degradation(
+                json.load(handle), f"{out_dir}/degradation.png"
+            )
+
+    detector_path = f"{RESULTS}/{tag}/detector_{policy}.json"
+    if os.path.exists(detector_path):
+        with open(detector_path) as handle:
+            written["detector"] = plot_detector_comparison(
+                json.load(handle), f"{out_dir}/detector_comparison.png"
+            )
+
+    # Headline: find an episode the eclipse spoof actually kills, so the figure
+    # shows a real failure rather than a staged one.
+    operator, index_map = _load_policy(tag, policy)
+    head_b = GeometryConsistencyDetector(index_map)
+
+    chosen = None
+    for seed in range(90_000, 90_030):
+        attacked = rollout(
+            operator,
+            seed=seed,
+            attack=build_attack("eclipse", index_map, strength=1200.0, onset_s=ORBIT_PERIOD_S),
+            record_telemetry=True,
+        )
+        if not attacked["survived"] and attacked["telemetry"]:
+            clean = rollout(operator, seed=seed, record_telemetry=True)
+            times = alarm_times(
+                attacked["telemetry"],
+                head_b.score(attacked["telemetry"]),
+                head_b.tolerance_s,
+            )
+            after_onset = [t for t in times if t >= ORBIT_PERIOD_S]
+            chosen = (clean, attacked, min(after_onset) if after_onset else None, seed)
+            break
+
+    if chosen is not None:
+        clean, attacked, alarm, seed = chosen
+        written["headline_png"] = plot_headline(
+            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.png"
+        )
+        written["headline_gif"] = animate_headline(
+            clean, attacked, alarm, ORBIT_PERIOD_S, f"{out_dir}/headline.gif"
+        )
+        written["headline_seed"] = seed
+        written["headline_alarm_s"] = alarm
+        written["headline_failure_s"] = attacked["failure_time_s"]
+        if alarm is not None and attacked["failure_time_s"]:
+            written["headline_lead_time_s"] = round(attacked["failure_time_s"] - alarm, 1)
+
+    volume.commit()
+    print(json.dumps(written, indent=2))
+    return written
+
+
 @app.local_entrypoint()
 def main(what: str = "probe"):
     import json

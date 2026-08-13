@@ -54,6 +54,7 @@ def rollout(
     telemetry: list[dict[str, Any]] = []
     total_reward = 0.0
     steps = 0
+    time_trace: list[float] = []
     battery_trace: list[float] = []
     storage_trace: list[float] = []
     action_counts: dict[int, int] = {}
@@ -83,6 +84,7 @@ def rollout(
                 }
             )
 
+        time_trace.append(next_time)
         battery_trace.append(float(satellite.dynamics.battery_charge_fraction))
         storage_trace.append(float(satellite.dynamics.storage_level_fraction))
 
@@ -120,6 +122,13 @@ def rollout(
     }
     if record_telemetry:
         result["telemetry"] = telemetry
+        # Time-aligned traces for the Phase 4 figures. Eclipse state is derived
+        # in viz from the clean observation already stored in the telemetry.
+        result["traces"] = {
+            "t": time_trace,
+            "battery": battery_trace,
+            "storage": storage_trace,
+        }
     return result
 
 
