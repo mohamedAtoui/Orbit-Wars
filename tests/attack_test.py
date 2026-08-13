@@ -46,15 +46,23 @@ def test_rollouts_are_independent_of_execution_order(index_map):
     reward depended on how many episodes had already run in the process, so two
     zero-strength cells disagreed on 5 of 12 episodes.
     """
+    import random as _random
+
     operator = HeuristicOperator(index_map)
     first = rollout(operator, seed=11)
 
-    # Burn global RNG state the way a preceding grid cell would.
+    # Perturb both global RNGs directly. Python's random module is the one that
+    # matters for reward: UniformTargets draws target priorities from it, and
+    # reward is the sum of imaged priorities.
+    _random.seed(999)
+    _random.random()
+    np.random.seed(999)
+    np.random.random()
     for other in (12, 13):
         rollout(operator, seed=other)
 
     repeat = rollout(operator, seed=11)
-    assert repeat["reward"] == first["reward"]
+    assert repeat["reward"] == first["reward"], "reward depends on prior RNG state"
     assert repeat["survived"] == first["survived"]
 
 

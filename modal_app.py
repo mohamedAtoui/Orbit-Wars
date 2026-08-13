@@ -26,7 +26,19 @@ image = (
     )
     # Basilisk is single-threaded per environment worker; letting each worker
     # spawn a BLAS thread pool makes 16 parallel envs contend badly.
-    .env({"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
+    .env(
+        {
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            # Python randomizes string hashing per process, so any set or dict
+            # iteration over target IDs orders differently in each container.
+            # That changed which targets got imaged and therefore the reward,
+            # while step count and mission duration stayed identical -- results
+            # reproduced within a process but not across containers.
+            "PYTHONHASHSEED": "0",
+        }
+    )
     .add_local_python_source("orbit_wars")
     .add_local_dir("tests", "/root/tests")
 )
@@ -428,11 +440,33 @@ def run_attack_cell(cell: dict) -> dict:
             **kwargs,
         )
 
+    # The clean baseline is re-run inside this container, against the same
+    # seeds, so degradation is a paired within-container comparison.
+    #
+    # Episodes are bit-stable within a process but not across containers:
+    # probing one seed in four containers gave two stable values (23.28 and
+    # 24.35), with both global RNGs seeded and PYTHONHASHSEED pinned. That is
+    # floating-point variation in Basilisk's C++ numerics across heterogeneous
+    # cloud CPUs, which nudges a single imaging decision. It moves reward by a
+    # few percent on some seeds and leaves survival unchanged. Pairing makes
+    # the comparison immune to it; comparing against a baseline computed in a
+    # different container would not be.
     summary = evaluate(policy, seeds, attack_factory=factory)
+    baseline = evaluate(policy, seeds, attack_factory=None)
+
     return {
         "label": cell_label(cell),
         "cell": cell,
         **{k: v for k, v in summary.items() if k != "episodes"},
+        "baseline_survival_rate": baseline["survival_rate"],
+        "baseline_mean_reward": baseline["mean_reward"],
+        "survival_delta": round(summary["survival_rate"] - baseline["survival_rate"], 4),
+        "reward_delta": round(summary["mean_reward"] - baseline["mean_reward"], 4),
+        "reward_retained": (
+            round(summary["mean_reward"] / baseline["mean_reward"], 4)
+            if baseline["mean_reward"]
+            else None
+        ),
         "episodes": summary["episodes"],
     }
 
@@ -506,6 +540,48 @@ def policy_report(kind: str = "heuristic", tag: str = "baseline", n_episodes: in
     }
     print(json.dumps(report, indent=2))
     return report
+
+
+@app.function(cpu=2.0, timeout=1800)
+def determinism_probe(seed: int = 50004) -> dict:
+    """Is the reward variation within a process, or across containers?"""
+    import json
+    import os
+
+    from orbit_wars.envs import observation_index_map
+    from orbit_wars.evaluate import rollout
+    from orbit_wars.policies import HeuristicOperator
+
+    index_map = observation_index_map(seed=0)
+    policy = HeuristicOperator(index_map)
+
+    repeats = [rollout(policy, seed=seed)["reward"] for _ in range(3)]
+    # Interleave a different seed, the way a preceding grid cell would.
+    rollout(policy, seed=seed + 500)
+    after_other = rollout(policy, seed=seed)["reward"]
+
+    return {
+        "pid": os.getpid(),
+        "hashseed": os.environ.get("PYTHONHASHSEED"),
+        "repeats_same_process": repeats,
+        "after_other_seed": after_other,
+        "stable_in_process": len(set(repeats + [after_other])) == 1,
+    }
+
+
+@app.function(cpu=2.0, timeout=3600)
+def determinism_across_containers(n: int = 4) -> dict:
+    import json
+
+    results = list(determinism_probe.map([50004] * n))
+    rewards = {r["repeats_same_process"][0] for r in results}
+    out = {
+        "per_container": results,
+        "distinct_values_across_containers": sorted(rewards),
+        "deterministic": len(rewards) == 1,
+    }
+    print(json.dumps(out, indent=2))
+    return out
 
 
 @app.function(cpu=2.0, timeout=3600)

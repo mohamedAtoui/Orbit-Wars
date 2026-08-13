@@ -53,25 +53,31 @@ def plot_degradation(grid: list[dict[str, Any]], out_path: str) -> str:
     for column, name in enumerate(names):
         rows = sorted(families[name], key=lambda r: r["cell"]["strength"])
         strengths = [r["cell"]["strength"] for r in rows]
-        survival = [r["survival_rate"] for r in rows]
-        reward = [r["mean_reward"] for r in rows]
+        # Paired against a baseline run in the same container (see modal_app).
+        survival = [r["survival_rate"] - r.get("baseline_survival_rate", 0.0) for r in rows]
+        reward = [100 * r.get("reward_retained", 1.0) for r in rows]
         colour = PALETTE.get(name.split("-")[0], "#333333")
 
         top, bottom = axes[0, column], axes[1, column]
         top.plot(strengths, survival, "o-", color=colour, linewidth=2, markersize=5)
-        top.set_ylim(-0.05, 1.05)
+        top.set_ylim(-1.05, 0.25)
+        top.axhline(0, color="#999999", linewidth=0.8)
         top.set_title(name, fontsize=10)
-        top.set_ylabel("survival rate" if column == 0 else "")
+        top.set_ylabel("survival change\nvs paired clean" if column == 0 else "")
         _style(top)
 
         bottom.plot(strengths, reward, "o-", color=colour, linewidth=2, markersize=5)
-        bottom.set_ylabel("mean reward" if column == 0 else "")
+        bottom.axhline(100, color="#999999", linewidth=0.8)
+        bottom.set_ylim(0, 130)
+        bottom.set_ylabel("reward retained (%)" if column == 0 else "")
         unit = "bias (fraction of capacity)" if "resource_bias" in name else "spoof (s)"
         bottom.set_xlabel(unit)
         _style(bottom)
 
     fig.suptitle(
-        "Mission degradation vs attack strength (attack onset at 1 orbit)", fontsize=12
+        "Mission degradation vs attack strength\n"
+        "(onset at 1 orbit; each point paired against a clean baseline run in the same container)",
+        fontsize=11,
     )
     fig.tight_layout()
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)

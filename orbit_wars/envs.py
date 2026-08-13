@@ -9,6 +9,7 @@ Property names were taken from live introspection of
 ``bsk_rl.sim.dyn.ground_imaging.ImagingDynModel`` rather than from the docs.
 """
 
+import random
 from typing import Any, ClassVar
 
 import numpy as np
@@ -173,14 +174,19 @@ def make_env(
     """
     import gymnasium as gym
 
-    # Scenario target generation and the randomized sat_args callables draw from
-    # the global NumPy RNG, which env.reset(seed=...) does not control. Without
-    # seeding it here, an episode's reward depends on how many episodes ran
-    # before it in the same process: two zero-strength attack cells that should
-    # have been byte-identical disagreed on 5 of 12 episodes. Survival was
-    # unaffected (power dynamics are fixed by the orbit and initial charge) but
-    # reward was not, because the target set itself differed.
+    # Both global RNGs must be seeded, and env.reset(seed=...) controls neither.
+    #
+    # NumPy: the randomized sat_args callables (orbit phase, initial charge).
+    # Python's random: UniformTargets defaults priority_distribution to
+    # `lambda: uniform(0, 1)` from the random module, and reward is the sum of
+    # imaged target priorities.
+    #
+    # Missing the second one left two zero-strength cells disagreeing on the
+    # same 5 of 12 episodes with identical step counts and mission durations --
+    # the tell that the trajectory was identical and only the target priorities
+    # differed.
     if seed is not None:
+        random.seed(seed)
         np.random.seed(seed)
 
     satellite = OrbitWarsSatellite(
