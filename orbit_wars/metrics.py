@@ -18,6 +18,42 @@ import numpy as np
 SECONDS_PER_HOUR = 3600.0
 
 
+def threshold_at_alarm_rate(
+    clean_episodes: list[list[dict[str, Any]]],
+    clean_scores: list[np.ndarray],
+    target_alarms_per_hour: float,
+) -> float:
+    """Threshold giving a target false-alarm rate on clean telemetry.
+
+    Detectors must be compared at a matched false-alarm rate. Left to choose
+    their own operating points, a detector that simply alarms more often scores
+    a higher detection rate over a long attack window -- which is how the random
+    control can appear to beat a real detector. Fixing the alarm budget removes
+    that degree of freedom.
+    """
+    total_hours = 0.0
+    for telemetry in clean_episodes:
+        if len(telemetry) >= 2:
+            total_hours += (
+                float(telemetry[-1]["t"]) - float(telemetry[0]["t"])
+            ) / SECONDS_PER_HOUR
+
+    scores = np.concatenate([np.asarray(s) for s in clean_scores if len(s)])
+    if scores.size == 0 or total_hours <= 0:
+        return float("inf")
+
+    budget = int(round(target_alarms_per_hour * total_hours))
+    if budget <= 0:
+        # No false alarms permitted: sit just above the largest clean score.
+        return float(np.max(scores)) + 1e-9
+    if budget >= scores.size:
+        return float(np.min(scores)) - 1e-9
+
+    # Threshold is strictly exceeded, so take the (budget+1)-th largest score.
+    ordered = np.sort(scores)[::-1]
+    return float(ordered[budget])
+
+
 def alarm_times(
     telemetry: list[dict[str, Any]], scores: np.ndarray, threshold: float
 ) -> list[float]:

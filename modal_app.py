@@ -508,6 +508,75 @@ def policy_report(kind: str = "heuristic", tag: str = "baseline", n_episodes: in
     return report
 
 
+@app.function(cpu=2.0, timeout=3600)
+def mission_probe_cell(spec: dict) -> dict:
+    """Clean and attacked mission outcome at one battery capacity."""
+    import numpy as np
+
+    from orbit_wars.attacks import build_attack
+    from orbit_wars.envs import observation_index_map
+    from orbit_wars.evaluate import rollout
+    from orbit_wars.policies import HeuristicOperator
+
+    index_map = observation_index_map(seed=0)
+    policy = HeuristicOperator(index_map)
+    sat_args = {"batteryStorageCapacity": spec["capacity_whr"] * 3600.0}
+
+    episodes = []
+    for i in range(spec["n_episodes"]):
+        attack = None
+        if spec["kind"] != "none":
+            attack = build_attack(
+                spec["kind"], index_map, strength=spec["strength"], onset_s=spec["onset_s"]
+            )
+        episodes.append(
+            rollout(
+                policy,
+                seed=50_000 + i,
+                attack=attack,
+                env_kwargs={"sat_args": sat_args},
+            )
+        )
+
+    return {
+        "capacity_whr": spec["capacity_whr"],
+        "condition": spec["kind"] if spec["kind"] == "none" else f"{spec['kind']}@{spec['strength']:g}",
+        "survival_rate": round(float(np.mean([e["survived"] for e in episodes])), 3),
+        "mean_reward": round(float(np.mean([e["reward"] for e in episodes])), 2),
+        "mean_min_battery": round(float(np.mean([e["min_battery"] for e in episodes])), 3),
+    }
+
+
+@app.function(timeout=3 * 3600)
+def mission_sweep(n_episodes: int = 8) -> list:
+    """Find a battery capacity where power attacks can actually cause failure.
+
+    With a large margin the satellite survives any observation spoof and the
+    experiment is vacuous; with too little it dies unattacked. The design point
+    needs high clean survival and thin enough margin to be attackable.
+    """
+    import json
+
+    from orbit_wars.envs import ORBIT_PERIOD_S
+
+    specs = []
+    for capacity in (80.0, 60.0, 45.0, 35.0):
+        for kind, strength in (("none", 0.0), ("eclipse", 1200.0), ("resource_bias", 0.3)):
+            specs.append(
+                {
+                    "capacity_whr": capacity,
+                    "kind": kind,
+                    "strength": strength,
+                    "onset_s": ORBIT_PERIOD_S,
+                    "n_episodes": n_episodes,
+                }
+            )
+
+    results = list(mission_probe_cell.map(specs))
+    print(json.dumps(results, indent=2))
+    return results
+
+
 @app.function(timeout=6 * 3600, volumes={RESULTS: volume})
 def attack_grid(
     tag: str = "baseline",
@@ -544,6 +613,49 @@ def attack_grid(
             for r in results
         ],
     }
+
+
+@app.function(cpu=8.0, memory=16384, timeout=4 * 3600, volumes={RESULTS: volume})
+def detector_run(
+    tag: str = "baseline",
+    policy: str = "ppo",
+    n_train: int = 24,
+    n_calib: int = 8,
+    n_eval: int = 10,
+) -> dict:
+    """Phase 3: train the detector on clean telemetry and evaluate it on attacks."""
+    import json
+    import os
+
+    from orbit_wars.pipeline import run_detection_experiment
+
+    operator, index_map = _load_policy(tag, policy)
+
+    attack_specs = [
+        {"kind": "eclipse", "strength": 300.0},
+        {"kind": "eclipse", "strength": 1200.0},
+        {"kind": "access_window", "strength": 1200.0},
+        {"kind": "resource_bias", "strength": 0.3, "consistent": True},
+        {"kind": "resource_bias", "strength": 0.3, "consistent": False},
+    ]
+
+    results = run_detection_experiment(
+        operator,
+        index_map,
+        n_actions=11,
+        train_seeds=[70_000 + i for i in range(n_train)],
+        calib_seeds=[80_000 + i for i in range(n_calib)],
+        attack_specs=attack_specs,
+        eval_seeds=[90_000 + i for i in range(n_eval)],
+    )
+
+    os.makedirs(f"{RESULTS}/{tag}", exist_ok=True)
+    with open(f"{RESULTS}/{tag}/detector_{policy}.json", "w") as handle:
+        json.dump(results, handle, indent=2)
+    volume.commit()
+
+    print(json.dumps(results, indent=2)[:4000])
+    return results
 
 
 @app.local_entrypoint()

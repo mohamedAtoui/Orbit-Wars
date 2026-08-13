@@ -72,8 +72,21 @@ class DynamicsResidualDetector:
         features = np.concatenate([observations, actions, dts], axis=1)
         return torch.from_numpy(features), torch.from_numpy(targets)
 
-    def fit(self, telemetry: list[dict[str, Any]], epochs: int = 60, lr: float = 1e-3) -> dict:
-        """Train on clean rollouts only -- the detector never sees an attack."""
+    def fit(
+        self,
+        telemetry: list[dict[str, Any]],
+        epochs: int = 200,
+        lr: float = 1e-3,
+        batch_size: int = 256,
+    ) -> dict:
+        """Train on clean rollouts only -- the detector never sees an attack.
+
+        Minibatched: an earlier full-batch version ran one gradient step per
+        epoch, so 80 epochs meant 80 gradient steps and the network was
+        effectively untrained. Concluding that a learned detector cannot beat a
+        random baseline on the strength of that would have been a claim about
+        the implementation, not about the problem.
+        """
         import torch
 
         torch.set_num_threads(1)
@@ -82,13 +95,25 @@ class DynamicsResidualDetector:
 
         optimizer = torch.optim.Adam(self.model.parameters(), lr=lr)
         loss_fn = torch.nn.MSELoss()
+        n_samples = features.shape[0]
+        generator = torch.Generator().manual_seed(self.seed)
         history = []
+        n_updates = 0
+
         for _ in range(epochs):
-            optimizer.zero_grad()
-            loss = loss_fn(self.model(features), targets)
-            loss.backward()
-            optimizer.step()
-            history.append(float(loss.item()))
+            order = torch.randperm(n_samples, generator=generator)
+            epoch_loss = 0.0
+            n_batches = 0
+            for start in range(0, n_samples, batch_size):
+                batch = order[start : start + batch_size]
+                optimizer.zero_grad()
+                loss = loss_fn(self.model(features[batch]), targets[batch])
+                loss.backward()
+                optimizer.step()
+                epoch_loss += float(loss.item())
+                n_batches += 1
+                n_updates += 1
+            history.append(epoch_loss / max(n_batches, 1))
 
         # Per-channel residual statistics, used to standardize scores so one
         # noisy channel cannot dominate the anomaly signal.
@@ -97,7 +122,12 @@ class DynamicsResidualDetector:
         self.residual_mean = residuals.mean(axis=0)
         self.residual_std = residuals.std(axis=0) + 1e-6
 
-        return {"final_loss": history[-1], "n_samples": len(telemetry)}
+        return {
+            "final_loss": history[-1],
+            "first_loss": history[0],
+            "n_samples": len(telemetry),
+            "n_gradient_updates": n_updates,
+        }
 
     def score(self, telemetry: list[dict[str, Any]]) -> np.ndarray:
         """Anomaly score per step: max standardized per-channel residual."""

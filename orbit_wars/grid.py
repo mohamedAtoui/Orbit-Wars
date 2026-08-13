@@ -10,9 +10,14 @@ from orbit_wars.envs import ORBIT_PERIOD_S
 
 # Eclipse and access-window strengths are in seconds; resource bias is a
 # fraction of battery capacity.
-ECLIPSE_STRENGTHS_S = [0.0, 300.0, 600.0, 900.0, 1200.0, 1800.0]
-ACCESS_STRENGTHS_S = [0.0, 600.0, 1200.0, ORBIT_PERIOD_S / 2, ORBIT_PERIOD_S, 2 * ORBIT_PERIOD_S]
-BIAS_STRENGTHS = [0.0, 0.05, 0.10, 0.20, 0.30, 0.40]
+#
+# Resolution is concentrated at the low end. Against the rule-based operator
+# every attack saturated at the smallest non-zero strength tested (300 s),
+# because its charging logic is a threshold test -- so the interesting
+# structure is below that, not above it.
+ECLIPSE_STRENGTHS_S = [0.0, 60.0, 120.0, 180.0, 240.0, 300.0, 600.0, 1200.0]
+ACCESS_STRENGTHS_S = [0.0, 60.0, 120.0, 300.0, 600.0, 1200.0, ORBIT_PERIOD_S]
+BIAS_STRENGTHS = [0.0, 0.05, 0.10, 0.20, 0.30, 0.50, 0.70]
 
 # Attack begins after the first orbit, so every episode has a clean warm-up
 # segment. The detector needs that segment to calibrate, and it gives the

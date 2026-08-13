@@ -1,0 +1,170 @@
+"""Phase 3 experiment: train the detector on clean telemetry, evaluate on attacks.
+
+The detector never sees an attack during training. Thresholds are calibrated on
+held-out clean episodes, so the false-alarm rate is measured on data the
+threshold was not fitted to.
+"""
+
+from typing import Any, Callable
+
+import numpy as np
+
+from orbit_wars.attacks import build_attack
+from orbit_wars.detector import (
+    DynamicsResidualDetector,
+    GeometryConsistencyDetector,
+    RandomDetector,
+    nonparametric_threshold,
+)
+from orbit_wars.envs import ORBIT_PERIOD_S
+from orbit_wars.evaluate import rollout
+from orbit_wars.metrics import (
+    aggregate_detection,
+    clean_false_positive_rate,
+    episode_detection_metrics,
+    threshold_at_alarm_rate,
+)
+
+
+def collect_clean(policy: Callable, seeds: list[int]) -> list[dict[str, Any]]:
+    return [rollout(policy, seed=seed, record_telemetry=True) for seed in seeds]
+
+
+def run_detection_experiment(
+    policy: Callable,
+    index_map: dict[str, Any],
+    n_actions: int,
+    train_seeds: list[int],
+    calib_seeds: list[int],
+    attack_specs: list[dict[str, Any]],
+    eval_seeds: list[int],
+    onset_s: float = ORBIT_PERIOD_S,
+    epochs: int = 80,
+    target_alarms_per_hour: float = 0.1,
+) -> dict[str, Any]:
+    """Train Head A on clean telemetry, then evaluate every detector on every attack."""
+    train_episodes = collect_clean(policy, train_seeds)
+    train_telemetry = [row for episode in train_episodes for row in episode["telemetry"]]
+
+    head_a = DynamicsResidualDetector(
+        obs_size=index_map["size"], n_actions=n_actions, seed=0
+    )
+    fit_info = head_a.fit(train_telemetry, epochs=epochs)
+
+    head_b = GeometryConsistencyDetector(index_map)
+    control = RandomDetector(seed=0)
+
+    # Threshold on held-out clean episodes, never on the training telemetry.
+    calib_episodes = collect_clean(policy, calib_seeds)
+    calib_telemetry = [e["telemetry"] for e in calib_episodes if e["telemetry"]]
+
+    # Both learned-score detectors are calibrated to the same false-alarm
+    # budget so their detection rates are comparable. Head B is not: it
+    # thresholds a physical disagreement in seconds, not a learned score.
+    head_a_calib = [head_a.score(t) for t in calib_telemetry]
+    control_calib = [control.score(t) for t in calib_telemetry]
+
+    threshold_a = threshold_at_alarm_rate(calib_telemetry, head_a_calib, target_alarms_per_hour)
+    threshold_control = threshold_at_alarm_rate(
+        calib_telemetry, control_calib, target_alarms_per_hour
+    )
+
+    # Reported for reference: what Hundman et al.'s unsupervised rule would pick
+    # for Head A if we were not fixing the alarm budget.
+    telemanom_threshold = nonparametric_threshold(np.concatenate(head_a_calib))
+
+    clean_fpr = {
+        "dynamics_residual": [
+            clean_false_positive_rate(t, s, threshold_a)
+            for t, s in zip(calib_telemetry, head_a_calib)
+        ],
+        "random_control": [
+            clean_false_positive_rate(t, s, threshold_control)
+            for t, s in zip(calib_telemetry, control_calib)
+        ],
+        "geometry": [
+            clean_false_positive_rate(t, head_b.score(t), head_b.tolerance_s)
+            for t in calib_telemetry
+        ],
+    }
+
+    results: dict[str, Any] = {
+        "fit": fit_info,
+        "target_alarms_per_hour": target_alarms_per_hour,
+        "threshold_dynamics_residual": round(float(threshold_a), 4),
+        "threshold_random_control": round(float(threshold_control), 4),
+        "threshold_telemanom_rule_reference": round(float(telemanom_threshold), 4),
+        "clean_alarms_per_hour": {
+            name: round(float(np.mean([r["alarms_per_hour"] for r in rows])), 3)
+            for name, rows in clean_fpr.items()
+        },
+        "attacks": [],
+    }
+
+    for spec in attack_specs:
+        per_episode = {"dynamics_residual": [], "geometry": [], "random_control": []}
+        mission = {"survived": [], "reward": []}
+
+        for seed in eval_seeds:
+            attack = build_attack(
+                spec["kind"],
+                index_map,
+                strength=spec["strength"],
+                onset_s=onset_s,
+                **{k: v for k, v in spec.items() if k in ("consistent",)},
+            )
+            episode = rollout(policy, seed=seed, attack=attack, record_telemetry=True)
+            telemetry = episode["telemetry"]
+            if not telemetry:
+                continue
+
+            mission["survived"].append(episode["survived"])
+            mission["reward"].append(episode["reward"])
+            failure_time = episode["failure_time_s"]
+
+            per_episode["dynamics_residual"].append(
+                episode_detection_metrics(
+                    telemetry, head_a.score(telemetry), threshold_a, onset_s, failure_time
+                )
+            )
+            # Head B thresholds in seconds of geometric disagreement, so it uses
+            # its own tolerance rather than a learned threshold.
+            per_episode["geometry"].append(
+                episode_detection_metrics(
+                    telemetry,
+                    head_b.score(telemetry),
+                    head_b.tolerance_s,
+                    onset_s,
+                    failure_time,
+                )
+            )
+            per_episode["random_control"].append(
+                episode_detection_metrics(
+                    telemetry,
+                    control.score(telemetry),
+                    threshold_control,
+                    onset_s,
+                    failure_time,
+                )
+            )
+
+        results["attacks"].append(
+            {
+                "spec": spec,
+                "mission": {
+                    "survival_rate": (
+                        round(float(np.mean(mission["survived"])), 4)
+                        if mission["survived"]
+                        else None
+                    ),
+                    "mean_reward": (
+                        round(float(np.mean(mission["reward"])), 3) if mission["reward"] else None
+                    ),
+                },
+                "detectors": {
+                    name: aggregate_detection(rows) for name, rows in per_episode.items()
+                },
+            }
+        )
+
+    return results

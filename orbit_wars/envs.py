@@ -108,7 +108,27 @@ class OrbitWarsSatellite(sats.ImagingSatellite):
 # the battery per orbit and killed the satellite), and dataStorageCapacity
 # defaults to 160 Mb against an 8 Mb/s instrument, which is what makes downlink
 # necessary at all.
-BATTERY_CAPACITY_J = 288_000.0  # 80 W-hr, the class default
+# Battery sizing is a deliberate mission-design choice, not a default.
+#
+# The BSK-RL default of 80 W-hr leaves so much margin that the operator ends a
+# clean five-orbit mission having never dropped below 48% charge, and no
+# observation spoof on power can cause failure -- the eclipse spoof actually
+# *raised* reward, because the satellite imaged more and never ran out. That
+# makes the whole experiment vacuous.
+#
+# Measured survival across battery capacities (heuristic operator, 8 episodes,
+# attack onset at one orbit):
+#
+#   capacity   clean    eclipse@1200s   bias@0.3   clean min battery
+#     80 W-hr   1.00        1.00          1.00           0.48
+#     60 W-hr   1.00        1.00          1.00           0.45
+#     45 W-hr   1.00        1.00          1.00           0.39
+#     35 W-hr   1.00        0.62          0.88           0.23
+#
+# 35 W-hr is the smallest capacity at which clean operation still survives
+# every episode, while leaving margin thin enough that corrupting the
+# situational-awareness feed can actually end the mission.
+BATTERY_CAPACITY_J = 35.0 * 3600.0
 
 
 def default_sat_args(**overrides: Any) -> dict[str, Any]:
@@ -120,6 +140,7 @@ def default_sat_args(**overrides: Any) -> dict[str, Any]:
     args: dict[str, Any] = dict(
         # Guarantees an eclipse every episode (see pinned_orbit).
         oe=pinned_orbit,
+        batteryStorageCapacity=BATTERY_CAPACITY_J,
         # Randomized starting charge gives episode diversity without letting the
         # satellite coast through eclipse on its initial charge -- the eclipse
         # spoof has to be able to disrupt deliberate charging behaviour.
