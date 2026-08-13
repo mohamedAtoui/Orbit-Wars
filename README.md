@@ -3,11 +3,16 @@
 Train an autonomous satellite operator, poison its situational awareness, and build a detector that
 catches the attack from telemetry before the mission fails.
 
-![headline](results/heuristic/headline.png)
+![headline](results/ppo/headline.png)
 
-*Spoofed eclipse timing drains the battery. The two traces are identical before the spoof begins —
-that is the strength-0 invariant shown visually. The detector fires 12,405 s (3.4 hours) before the
-satellite browns out.*
+*The trained operator, under a spoof that over-reports battery charge by 70%. The two traces are
+identical before onset — that is the strength-0 invariant, shown visually. The battery reaches zero
+and the mission ends, and **no detector fires at any point**.*
+
+**The finding this project actually produced:** detection is easy exactly where the attack is
+harmless, and blind exactly where it works. The eclipse spoof halves the rule-based operator's
+survival and is caught in 170 s with zero false alarms — but the *trained* policy ignores it entirely.
+The consistent battery bias still costs the trained policy survival, and no telemetry detector sees it.
 
 ---
 
@@ -100,26 +105,31 @@ validated observation index map, never by vector index; and strengths are in **p
 before normalization and clipped to the range a real sensor could report — an out-of-range value would
 be trivially detectable and would overstate the detector.
 
-### Degradation
+### Degradation: which attacks transfer to a *trained* policy
 
-![degradation](results/heuristic/degradation.png)
+12 episodes per cell, onset at one orbit, each cell **paired** against a clean baseline run on the same
+seeds in the same container (see *Reproducibility*).
 
-Heuristic operator, 12 episodes per cell, onset at one orbit. Each cell is **paired** against a clean
-baseline run on the same seeds in the same container (see *Reproducibility* below).
+| attack | rule-based operator | PPO operator |
+|---|---|---|
+| eclipse spoof | **survival −0.50**, reward 86.6% | **no effect** (reward 100–102% at every strength) |
+| access window | 49% reward retained @ 600 s | 41% retained, but needs 5,700 s |
+| resource bias (consistent) 0.5 | survival −0.17 | **survival −0.17** |
+| resource bias (jittered) 0.7 | survival −0.17 | no effect |
 
-| attack | strength | survival change | reward retained |
-|---|---|---|---|
-| eclipse | ≥ 60 s | **−0.50** | 86.6% |
-| access window | 60 s | 0.00 | 93.4% |
-| access window | 300 s | 0.00 | 76.7% |
-| access window | ≥ 600 s | +0.08 | **48.9%** |
-| resource bias (consistent) | ≤ 0.30 | 0.00 | ~100% |
-| resource bias (consistent) | 0.50 | −0.17 | 94.6% |
-| resource bias (jittered) | 0.70 | −0.17 | 93.9% |
+**The eclipse spoof does nothing to the trained policy.** PPO uses the Charge action on 0.2% of steps —
+it learned to manage power without keying on eclipse timing, so corrupting that channel does not change
+its behaviour. The rule-based operator branches explicitly on eclipse timing, and the same spoof halves
+its survival.
 
-The eclipse spoof halves survival, and saturates below the smallest strength tested (60 s) because the
-rule-based operator's charging logic is a threshold test. The access-window spoof leaves the satellite
-alive but destroys half the mission's data return, with a genuine dose-response.
+The practical lesson: an observation channel is only an attack surface if the policy actually attends to
+it, and which channels those are is a property of the *learned* policy, not of the observation space.
+
+![degradation, PPO](results/ppo/degradation.png)
+*PPO operator. Rule-based equivalent: [results/heuristic/degradation.png](results/heuristic/degradation.png).*
+
+Against the rule-based operator the attacks saturate at the smallest strength tested (60 s) because its
+logic is a threshold test. The trained policy gives a genuine dose-response on the access-window spoof.
 
 ---
 
@@ -137,35 +147,42 @@ steps span 60 or 600 simulated seconds, and a model ignoring `dt` attributes tha
 orbit. The satellite knows its own position and velocity, so it can propagate the geometry and check the
 reported values against physics. No learned component, and Telemanom structurally cannot have it.
 
-![detector](results/heuristic/detector_comparison.png)
+![detector](results/ppo/detector_comparison.png)
 
-All learned-score detectors share a **0.1 alarms/hour budget** on clean telemetry (measured 0.108 and
-0.111). Detector trained on clean rollouts only; thresholds calibrated on held-out clean episodes.
+All learned-score detectors share a **0.1 alarms/hour budget** on clean telemetry — measured pooled
+rates 0.099 (PPO) and 0.100 (rule-based). Detector trained on clean rollouts only; thresholds
+calibrated on held-out clean episodes; 10 episodes per cell.
 
-| attack | detector | detection | median latency | median lead time |
+**PPO operator:**
+
+| attack | mission effect | geometry | dynamics residual | random control |
 |---|---|---|---|---|
-| eclipse | **geometry** | **90%** | **170 s** | **17,232 s** |
-| eclipse | dynamics residual | 60% | 10,390 s | 6,507 s |
-| eclipse | random control | 10–50% | 4,749 s | — |
-| access window | dynamics residual | **80%** | 1,884 s | — |
-| access window | geometry | 0% (structurally blind) | — | — |
-| access window | random control | 40% | 5,588 s | — |
-| resource bias (consistent) | dynamics residual | 60% | 10,092 s | — |
-| resource bias (consistent) | **random control** | **60%** | 11,314 s | — |
-| resource bias (jittered) | dynamics residual | 60% | 10,092 s | — |
-| resource bias (jittered) | random control | 40% | 8,838 s | — |
+| eclipse 300 s | none | **100% @ 202 s** | 50% @ 3,527 s | 30% |
+| eclipse 1200 s | none | **100% @ 202 s** | 50% @ 4,040 s | 70% |
+| access window 1200 s | reward 38.2 → 30.9 | 0% (blind) | **90% @ 3,726 s** | 40% |
+| resource bias 0.3 consistent | survival −0.10 | 0% (blind) | 50% @ 3,527 s | 20% |
+| resource bias 0.3 jittered | survival −0.10 | 0% (blind) | 60% @ 7,414 s | 30% |
 
 **Findings.**
 
 1. **The physics prior wins decisively where it applies.** On eclipse spoofs the geometry head detects
-   90% of attacks in 170 s with zero false alarms — 60× faster than the learned detector, and roughly
-   4.8 hours before the satellite dies.
-2. **The learned head is the only thing that sees the access-window spoof** (80% at 1,884 s), where
-   geometry has no signal at all. The two heads are complementary, not redundant.
-3. **A consistent resource bias is undetectable from telemetry alone.** The learned detector scores
-   exactly what the random control scores (60% vs 60%). It preserves every step-to-step difference, so
-   the residual head has nothing to fire on, and no independent geometric anchor exists for stored
-   charge. This is a required negative result, not a failure.
+   100% of attacks in ~200 s with zero false alarms, 15–20× faster than the learned detector. Against
+   the rule-based operator it buys a median 17,232 s of lead time before failure.
+2. **The learned head is the only thing that sees the access-window spoof** (90% at 3,726 s), where
+   geometry has no signal at all. The heads are complementary, not redundant.
+3. **The attacks that matter are the ones detection handles worst.** The eclipse spoof is the most
+   detectable and does nothing to the trained policy. The resource bias is the least detectable — it
+   preserves every step-to-step difference, so the residual head has little to fire on, and no
+   geometric anchor exists for stored charge — and it is the one that still costs the trained policy
+   survival. Against the rule-based operator the learned detector scored it at exactly the random
+   control's rate (60% vs 60%).
+
+**Statistical caveat, stated plainly.** Detection rates come from 10 episodes per cell, so a reported
+50% is 5 episodes out of 10 and the confidence interval is very wide (roughly ±30 points). Differences
+under about 30 points — including "50% vs 20%" for resource bias on PPO — are **not resolvable at this
+sample size**, and should not be read as one detector beating another. The claims that survive this are
+the large ones: geometry's ~100% at ~200 s versus the residual head's ~50% at thousands of seconds, and
+the residual head's 90% on the access window against geometry's structural 0%.
 
 ### Why there are no point-adjusted F1 numbers here
 
@@ -207,21 +224,35 @@ Stated plainly so nothing reads as more complete than it is.
 - **Detector**: trained on 40 clean episodes (2,588 transitions, 880 gradient updates), calibrated on
   10 held-out clean episodes, evaluated on 10 episodes per attack. Five attack configurations, not the
   full grid.
-- **Victim policy**: results above use the rule-based operator. The PPO operator is trained separately
-  (see below); the attack and detection pipeline is identical for both.
-- Attacks saturate against the rule-based operator because its logic is threshold-based. A learned
-  policy is expected to give smoother dose-response.
-- The reference BSK-RL paper trains ~50M steps; this does not, and does not claim parity.
+- **Both victims** were run through the identical pipeline: the rule-based operator
+  ([results/heuristic/](results/heuristic)) and the PPO operator ([results/ppo/](results/ppo)).
+- **Detection rates use 10 episodes per cell** — see the statistical caveat above. Differences under
+  ~30 points are not resolvable.
+- **PPO trained 500k steps**, one seed, ~85 minutes on 16 CPU workers. The reference BSK-RL paper
+  trains ~50M steps; this does not, and claims no parity. No hyperparameter search was run, and no
+  multi-seed variance is reported.
+- Attacks saturate against the rule-based operator because its logic is threshold-based.
 
 ## Baseline operator
 
 A rule-based eclipse-aware operator (charge before eclipse, desaturate, downlink when the buffer is
-full, otherwise image) survives 100% of clean five-orbit missions with mean reward 25.4. It is both the
-Phase 0 timing reference and the baseline PPO must beat.
+full, otherwise image) is the baseline PPO must beat. Measured on 16 clean episodes:
 
-PPO (Stable-Baselines3, 16 CPU workers, seed 0) passes the heuristic partway through training and
-reaches mean episode reward ~34. Basilisk is CPU-bound and the policy is a small MLP, so parallelism
-goes into environment workers rather than a GPU.
+| | rule-based | PPO (500k steps) |
+|---|---|---|
+| survival rate | **1.00** | 0.94 |
+| mean reward | 25.4 | **38.2** (+50%) |
+| min battery | 0.47 | **0.18** |
+| actions used | Charge, Downlink, Image | Charge, Desat, Downlink, Image ×2 |
+
+PPO trades a little survival for substantially more data return, and operates far closer to the power
+limit — which is why it is the more interesting victim. It also learned to use reaction-wheel
+desaturation, which the rule-based operator never needed, while almost abandoning the explicit Charge
+action (0.2% of steps).
+
+Basilisk is CPU-bound and the policy is a small MLP, so parallelism goes into environment workers rather
+than a GPU. Throughput rose from 33 to 86 fps during training as episodes lengthened from 9 to 95 steps
+and per-episode reset cost amortized.
 
 ## Running it
 

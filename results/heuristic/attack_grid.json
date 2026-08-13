@@ -6,20 +6,15 @@
       "strength": 0.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.9167,
-    "mean_reward": 25.4399,
-    "std_reward": 5.0498,
+    "mean_reward": 24.7886,
+    "std_reward": 5.1661,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": 0.0,
-    "reward_retained": 1.0,
     "episodes": [
       {
         "seed": 50000,
@@ -29,7 +24,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2678,
+        "min_battery": 0.2769,
         "max_storage": 1.0,
         "action_counts": {
           "3": 62,
@@ -45,7 +40,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2546,
+        "min_battery": 0.2548,
         "max_storage": 1.0,
         "action_counts": {
           "0": 17,
@@ -61,7 +56,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2624,
+        "min_battery": 0.2664,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -76,7 +71,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.264,
+        "min_battery": 0.2744,
         "max_storage": 0.8,
         "action_counts": {
           "0": 21,
@@ -87,12 +82,12 @@
       {
         "seed": 50004,
         "survived": true,
-        "reward": 24.3471,
+        "reward": 23.2767,
         "steps": 82,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1671,
+        "min_battery": 0.1511,
         "max_storage": 0.85,
         "action_counts": {
           "0": 21,
@@ -103,7 +98,7 @@
       {
         "seed": 50005,
         "survived": true,
-        "reward": 24.0102,
+        "reward": 24.0728,
         "steps": 80,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
@@ -135,12 +130,12 @@
       {
         "seed": 50007,
         "survived": true,
-        "reward": 29.0909,
+        "reward": 27.969,
         "steps": 87,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2845,
+        "min_battery": 0.2801,
         "max_storage": 1.0,
         "action_counts": {
           "3": 64,
@@ -151,16 +146,16 @@
       {
         "seed": 50008,
         "survived": true,
-        "reward": 29.7069,
+        "reward": 27.6392,
         "steps": 90,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.231,
-        "max_storage": 0.95,
+        "min_battery": 0.2396,
+        "max_storage": 0.75,
         "action_counts": {
-          "0": 22,
-          "3": 64,
+          "0": 21,
+          "3": 65,
           "2": 4
         }
       },
@@ -172,7 +167,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1397,
+        "min_battery": 0.1348,
         "max_storage": 0.95,
         "action_counts": {
           "3": 58,
@@ -183,16 +178,16 @@
       {
         "seed": 50010,
         "survived": true,
-        "reward": 22.2299,
-        "steps": 78,
+        "reward": 18.6107,
+        "steps": 76,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.1985,
-        "max_storage": 0.95,
+        "max_storage": 1.0,
         "action_counts": {
-          "0": 23,
-          "3": 53,
+          "0": 24,
+          "3": 50,
           "2": 2
         }
       },
@@ -204,7 +199,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.3538,
+        "min_battery": 0.3418,
         "max_storage": 1.0,
         "action_counts": {
           "0": 21,
@@ -221,25 +216,20 @@
       "strength": 60.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.4167,
-    "mean_reward": 22.0193,
-    "std_reward": 8.0323,
+    "mean_reward": 22.0511,
+    "std_reward": 8.1485,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
         "survived": false,
-        "reward": 32.7713,
+        "reward": 33.283,
         "steps": 91,
         "sim_time_s": 27570.0,
         "mission_fraction": 0.9674,
@@ -260,7 +250,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1109,
+        "min_battery": 0.111,
         "max_storage": 0.8,
         "action_counts": {
           "0": 11,
@@ -271,15 +261,15 @@
       {
         "seed": 50002,
         "survived": true,
-        "reward": 9.6281,
-        "steps": 75,
+        "reward": 9.2668,
+        "steps": 74,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1757,
+        "min_battery": 0.1005,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 17,
+          "0": 16,
           "3": 58
         }
       },
@@ -302,28 +292,28 @@
       {
         "seed": 50004,
         "survived": true,
-        "reward": 27.3607,
-        "steps": 86,
+        "reward": 27.5239,
+        "steps": 87,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.0001,
+        "min_battery": 0.0069,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 17,
-          "3": 67,
+          "0": 16,
+          "3": 69,
           "2": 2
         }
       },
       {
         "seed": 50005,
         "survived": true,
-        "reward": 25.308,
+        "reward": 25.3761,
         "steps": 81,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1107,
+        "min_battery": 0.1054,
         "max_storage": 1.0,
         "action_counts": {
           "0": 15,
@@ -419,7 +409,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1544,
+        "min_battery": 0.1493,
         "max_storage": 1.0,
         "action_counts": {
           "0": 13,
@@ -436,7 +426,7 @@
       "strength": 120.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -445,11 +435,6 @@
     "mean_reward": 22.0193,
     "std_reward": 8.0323,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
@@ -651,7 +636,7 @@
       "strength": 180.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -660,11 +645,6 @@
     "mean_reward": 22.0193,
     "std_reward": 8.0323,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
@@ -866,7 +846,7 @@
       "strength": 240.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -875,11 +855,6 @@
     "mean_reward": 22.0511,
     "std_reward": 8.1485,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": -0.5,
-    "reward_delta": -2.7375,
-    "reward_retained": 0.8896,
     "episodes": [
       {
         "seed": 50000,
@@ -1081,7 +1056,7 @@
       "strength": 300.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -1090,11 +1065,6 @@
     "mean_reward": 22.0193,
     "std_reward": 8.0323,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
@@ -1296,7 +1266,7 @@
       "strength": 600.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -1305,11 +1275,6 @@
     "mean_reward": 22.0193,
     "std_reward": 8.0323,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
@@ -1511,7 +1476,7 @@
       "strength": 1200.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -1520,11 +1485,6 @@
     "mean_reward": 22.0193,
     "std_reward": 8.0323,
     "mean_mission_fraction": 0.8396,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.5,
-    "reward_delta": -3.4206,
-    "reward_retained": 0.8655,
     "episodes": [
       {
         "seed": 50000,
@@ -1726,20 +1686,15 @@
       "strength": 0.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.9167,
-    "mean_reward": 24.7886,
-    "std_reward": 5.1661,
+    "mean_reward": 25.4399,
+    "std_reward": 5.0498,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": 0.0,
-    "reward_retained": 1.0,
     "episodes": [
       {
         "seed": 50000,
@@ -1749,7 +1704,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2769,
+        "min_battery": 0.2678,
         "max_storage": 1.0,
         "action_counts": {
           "3": 62,
@@ -1765,7 +1720,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2548,
+        "min_battery": 0.2546,
         "max_storage": 1.0,
         "action_counts": {
           "0": 17,
@@ -1781,7 +1736,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2664,
+        "min_battery": 0.2624,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -1796,7 +1751,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2744,
+        "min_battery": 0.264,
         "max_storage": 0.8,
         "action_counts": {
           "0": 21,
@@ -1807,12 +1762,12 @@
       {
         "seed": 50004,
         "survived": true,
-        "reward": 23.2767,
+        "reward": 24.3471,
         "steps": 82,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1511,
+        "min_battery": 0.1671,
         "max_storage": 0.85,
         "action_counts": {
           "0": 21,
@@ -1823,7 +1778,7 @@
       {
         "seed": 50005,
         "survived": true,
-        "reward": 24.0728,
+        "reward": 24.0102,
         "steps": 80,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
@@ -1855,232 +1810,17 @@
       {
         "seed": 50007,
         "survived": true,
-        "reward": 27.969,
+        "reward": 29.0909,
         "steps": 87,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2801,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 64,
-          "0": 20,
-          "2": 3
-        }
-      },
-      {
-        "seed": 50008,
-        "survived": true,
-        "reward": 27.6392,
-        "steps": 90,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2396,
-        "max_storage": 0.75,
-        "action_counts": {
-          "0": 21,
-          "3": 65,
-          "2": 4
-        }
-      },
-      {
-        "seed": 50009,
-        "survived": true,
-        "reward": 27.9449,
-        "steps": 78,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1348,
-        "max_storage": 0.95,
-        "action_counts": {
-          "3": 58,
-          "0": 17,
-          "2": 3
-        }
-      },
-      {
-        "seed": 50010,
-        "survived": true,
-        "reward": 18.6107,
-        "steps": 76,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1985,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 24,
-          "3": 50,
-          "2": 2
-        }
-      },
-      {
-        "seed": 50011,
-        "survived": true,
-        "reward": 24.8553,
-        "steps": 89,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.3418,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 21,
-          "3": 65,
-          "2": 3
-        }
-      }
-    ]
-  },
-  {
-    "label": "access_window@60",
-    "cell": {
-      "kind": "access_window",
-      "strength": 60.0,
-      "onset_s": 5700.0,
-      "n_episodes": 12,
-      "tag": "paired",
-      "seed_base": 50000,
-      "policy": "heuristic"
-    },
-    "n_episodes": 12,
-    "survival_rate": 0.9167,
-    "mean_reward": 23.7699,
-    "std_reward": 5.5117,
-    "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -1.67,
-    "reward_retained": 0.9344,
-    "episodes": [
-      {
-        "seed": 50000,
-        "survived": true,
-        "reward": 31.1011,
-        "steps": 86,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2678,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 62,
-          "0": 21,
-          "2": 3
-        }
-      },
-      {
-        "seed": 50001,
-        "survived": true,
-        "reward": 25.3073,
-        "steps": 74,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2561,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 17,
-          "3": 54,
-          "2": 3
-        }
-      },
-      {
-        "seed": 50002,
-        "survived": true,
-        "reward": 10.8912,
-        "steps": 65,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2624,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 22,
-          "3": 43
-        }
-      },
-      {
-        "seed": 50003,
-        "survived": true,
-        "reward": 27.4528,
-        "steps": 76,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.264,
-        "max_storage": 0.95,
-        "action_counts": {
-          "0": 21,
-          "3": 53,
-          "2": 2
-        }
-      },
-      {
-        "seed": 50004,
-        "survived": true,
-        "reward": 18.3334,
-        "steps": 78,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.165,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 21,
-          "3": 55,
-          "2": 2
-        }
-      },
-      {
-        "seed": 50005,
-        "survived": true,
-        "reward": 23.8722,
-        "steps": 82,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2297,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 20,
-          "3": 57,
-          "2": 5
-        }
-      },
-      {
-        "seed": 50006,
-        "survived": false,
-        "reward": 25.6596,
-        "steps": 73,
-        "sim_time_s": 27468.0,
-        "mission_fraction": 0.9638,
-        "failure_time_s": 27468.0,
-        "min_battery": 0.0,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 52,
-          "0": 19,
-          "2": 2
-        }
-      },
-      {
-        "seed": 50007,
-        "survived": true,
-        "reward": 17.3691,
-        "steps": 84,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.2845,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 62,
+          "3": 64,
           "0": 20,
-          "2": 2
+          "2": 3
         }
       },
       {
@@ -2118,8 +1858,8 @@
       {
         "seed": 50010,
         "survived": true,
-        "reward": 22.7447,
-        "steps": 79,
+        "reward": 22.2299,
+        "steps": 78,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
@@ -2127,7 +1867,7 @@
         "max_storage": 0.95,
         "action_counts": {
           "0": 23,
-          "3": 54,
+          "3": 53,
           "2": 2
         }
       },
@@ -2150,13 +1890,223 @@
     ]
   },
   {
+    "label": "access_window@60",
+    "cell": {
+      "kind": "access_window",
+      "strength": 60.0,
+      "onset_s": 5700.0,
+      "n_episodes": 12,
+      "tag": "heuristic-validation",
+      "seed_base": 50000,
+      "policy": "heuristic"
+    },
+    "n_episodes": 12,
+    "survival_rate": 0.9167,
+    "mean_reward": 23.6383,
+    "std_reward": 5.3773,
+    "mean_mission_fraction": 0.997,
+    "episodes": [
+      {
+        "seed": 50000,
+        "survived": true,
+        "reward": 31.1011,
+        "steps": 86,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2769,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 62,
+          "0": 21,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50001,
+        "survived": true,
+        "reward": 25.3073,
+        "steps": 74,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2549,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 17,
+          "3": 54,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50002,
+        "survived": true,
+        "reward": 10.8912,
+        "steps": 65,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2664,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 22,
+          "3": 43
+        }
+      },
+      {
+        "seed": 50003,
+        "survived": true,
+        "reward": 27.4528,
+        "steps": 76,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2744,
+        "max_storage": 0.95,
+        "action_counts": {
+          "0": 21,
+          "3": 53,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50004,
+        "survived": true,
+        "reward": 18.3334,
+        "steps": 78,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.1985,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 21,
+          "3": 55,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50005,
+        "survived": true,
+        "reward": 24.0061,
+        "steps": 81,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2543,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 21,
+          "3": 58,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50006,
+        "survived": false,
+        "reward": 25.6596,
+        "steps": 73,
+        "sim_time_s": 27468.0,
+        "mission_fraction": 0.9638,
+        "failure_time_s": 27468.0,
+        "min_battery": 0.0,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 52,
+          "0": 19,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50007,
+        "survived": true,
+        "reward": 17.3691,
+        "steps": 84,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2845,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 62,
+          "0": 20,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50008,
+        "survived": true,
+        "reward": 27.9937,
+        "steps": 90,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2396,
+        "max_storage": 0.8,
+        "action_counts": {
+          "0": 21,
+          "3": 65,
+          "2": 4
+        }
+      },
+      {
+        "seed": 50009,
+        "survived": true,
+        "reward": 27.9449,
+        "steps": 78,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.1348,
+        "max_storage": 0.95,
+        "action_counts": {
+          "3": 58,
+          "0": 17,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50010,
+        "survived": true,
+        "reward": 22.7447,
+        "steps": 79,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.1985,
+        "max_storage": 0.95,
+        "action_counts": {
+          "0": 23,
+          "3": 54,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50011,
+        "survived": true,
+        "reward": 24.8553,
+        "steps": 89,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.3418,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 21,
+          "3": 65,
+          "2": 3
+        }
+      }
+    ]
+  },
+  {
     "label": "access_window@120",
     "cell": {
       "kind": "access_window",
       "strength": 120.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -2165,11 +2115,6 @@
     "mean_reward": 23.4701,
     "std_reward": 5.4074,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": -1.3185,
-    "reward_retained": 0.9468,
     "episodes": [
       {
         "seed": 50000,
@@ -2371,20 +2316,15 @@
       "strength": 300.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.9167,
-    "mean_reward": 19.0172,
-    "std_reward": 6.1572,
+    "mean_reward": 19.0108,
+    "std_reward": 6.1556,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": -5.7714,
-    "reward_retained": 0.7672,
     "episodes": [
       {
         "seed": 50000,
@@ -2394,7 +2334,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2213,
+        "min_battery": 0.2108,
         "max_storage": 1.0,
         "action_counts": {
           "3": 63,
@@ -2410,7 +2350,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2584,
+        "min_battery": 0.2578,
         "max_storage": 1.0,
         "action_counts": {
           "0": 17,
@@ -2426,7 +2366,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2664,
+        "min_battery": 0.2624,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -2441,7 +2381,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1648,
+        "min_battery": 0.1732,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -2456,7 +2396,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1985,
+        "min_battery": 0.1986,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -2514,15 +2454,15 @@
       {
         "seed": 50008,
         "survived": true,
-        "reward": 20.5603,
-        "steps": 87,
+        "reward": 20.4831,
+        "steps": 88,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2396,
+        "min_battery": 0.231,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 22,
+          "0": 23,
           "3": 62,
           "2": 3
         }
@@ -2535,7 +2475,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1418,
+        "min_battery": 0.1474,
         "max_storage": 1.0,
         "action_counts": {
           "3": 58,
@@ -2567,7 +2507,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.3418,
+        "min_battery": 0.3538,
         "max_storage": 1.0,
         "action_counts": {
           "0": 20,
@@ -2584,215 +2524,7 @@
       "strength": 600.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
-      "seed_base": 50000,
-      "policy": "heuristic"
-    },
-    "n_episodes": 12,
-    "survival_rate": 1.0,
-    "mean_reward": 12.1128,
-    "std_reward": 3.7882,
-    "mean_mission_fraction": 1.0,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0833,
-    "reward_delta": -12.6758,
-    "reward_retained": 0.4886,
-    "episodes": [
-      {
-        "seed": 50000,
-        "survived": true,
-        "reward": 19.1374,
-        "steps": 88,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1436,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 66,
-          "0": 21,
-          "2": 1
-        }
-      },
-      {
-        "seed": 50001,
-        "survived": true,
-        "reward": 10.4247,
-        "steps": 79,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.4071,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 18,
-          "3": 61
-        }
-      },
-      {
-        "seed": 50002,
-        "survived": true,
-        "reward": 10.8912,
-        "steps": 65,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2664,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 22,
-          "3": 43
-        }
-      },
-      {
-        "seed": 50003,
-        "survived": true,
-        "reward": 10.2233,
-        "steps": 80,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1648,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 22,
-          "3": 58
-        }
-      },
-      {
-        "seed": 50004,
-        "survived": true,
-        "reward": 9.2492,
-        "steps": 79,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1985,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 22,
-          "3": 57
-        }
-      },
-      {
-        "seed": 50005,
-        "survived": true,
-        "reward": 17.0882,
-        "steps": 82,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2543,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 20,
-          "3": 61,
-          "2": 1
-        }
-      },
-      {
-        "seed": 50006,
-        "survived": true,
-        "reward": 10.8365,
-        "steps": 70,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.181,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 48,
-          "0": 22
-        }
-      },
-      {
-        "seed": 50007,
-        "survived": true,
-        "reward": 7.7322,
-        "steps": 85,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2845,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 64,
-          "0": 21
-        }
-      },
-      {
-        "seed": 50008,
-        "survived": true,
-        "reward": 15.0702,
-        "steps": 91,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.2396,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 21,
-          "3": 69,
-          "2": 1
-        }
-      },
-      {
-        "seed": 50009,
-        "survived": true,
-        "reward": 17.4066,
-        "steps": 77,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1365,
-        "max_storage": 1.0,
-        "action_counts": {
-          "3": 58,
-          "0": 18,
-          "2": 1
-        }
-      },
-      {
-        "seed": 50010,
-        "survived": true,
-        "reward": 9.0852,
-        "steps": 79,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.1985,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 22,
-          "3": 57
-        }
-      },
-      {
-        "seed": 50011,
-        "survived": true,
-        "reward": 8.2092,
-        "steps": 87,
-        "sim_time_s": 28500.0,
-        "mission_fraction": 1.0,
-        "failure_time_s": null,
-        "min_battery": 0.3681,
-        "max_storage": 1.0,
-        "action_counts": {
-          "0": 21,
-          "3": 66
-        }
-      }
-    ]
-  },
-  {
-    "label": "access_window@1200",
-    "cell": {
-      "kind": "access_window",
-      "strength": 1200.0,
-      "onset_s": 5700.0,
-      "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -2801,11 +2533,6 @@
     "mean_reward": 12.1669,
     "std_reward": 3.8344,
     "mean_mission_fraction": 1.0,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0833,
-    "reward_delta": -13.273,
-    "reward_retained": 0.4783,
     "episodes": [
       {
         "seed": 50000,
@@ -2994,13 +2721,13 @@
     ]
   },
   {
-    "label": "access_window@5700",
+    "label": "access_window@1200",
     "cell": {
       "kind": "access_window",
-      "strength": 5700.0,
+      "strength": 1200.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -3009,11 +2736,6 @@
     "mean_reward": 12.1128,
     "std_reward": 3.7882,
     "mean_mission_fraction": 1.0,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0833,
-    "reward_delta": -12.6758,
-    "reward_retained": 0.4886,
     "episodes": [
       {
         "seed": 50000,
@@ -3202,58 +2924,51 @@
     ]
   },
   {
-    "label": "resource_bias@0-consistent",
+    "label": "access_window@5700",
     "cell": {
-      "kind": "resource_bias",
-      "strength": 0.0,
-      "consistent": true,
+      "kind": "access_window",
+      "strength": 5700.0,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
-    "survival_rate": 0.9167,
-    "mean_reward": 25.4399,
-    "std_reward": 5.0498,
-    "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": 0.0,
-    "reward_retained": 1.0,
+    "survival_rate": 1.0,
+    "mean_reward": 12.1669,
+    "std_reward": 3.8344,
+    "mean_mission_fraction": 1.0,
     "episodes": [
       {
         "seed": 50000,
         "survived": true,
-        "reward": 31.1011,
-        "steps": 86,
+        "reward": 19.1374,
+        "steps": 88,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2678,
+        "min_battery": 0.2075,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 62,
+          "3": 66,
           "0": 21,
-          "2": 3
+          "2": 1
         }
       },
       {
         "seed": 50001,
         "survived": true,
-        "reward": 27.9894,
-        "steps": 74,
+        "reward": 10.4247,
+        "steps": 79,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2546,
+        "min_battery": 0.4009,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 17,
-          "3": 54,
-          "2": 3
+          "0": 18,
+          "3": 61
         }
       },
       {
@@ -3274,72 +2989,69 @@
       {
         "seed": 50003,
         "survived": true,
-        "reward": 27.4528,
-        "steps": 77,
+        "reward": 10.2233,
+        "steps": 80,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.264,
-        "max_storage": 0.8,
+        "min_battery": 0.1732,
+        "max_storage": 1.0,
         "action_counts": {
-          "0": 21,
-          "3": 53,
-          "2": 3
+          "0": 22,
+          "3": 58
         }
       },
       {
         "seed": 50004,
         "survived": true,
-        "reward": 24.3471,
-        "steps": 82,
+        "reward": 9.2492,
+        "steps": 79,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1671,
-        "max_storage": 0.85,
+        "min_battery": 0.1986,
+        "max_storage": 1.0,
         "action_counts": {
-          "0": 21,
-          "3": 58,
-          "2": 3
+          "0": 22,
+          "3": 57
         }
       },
       {
         "seed": 50005,
         "survived": true,
-        "reward": 24.0102,
-        "steps": 80,
+        "reward": 17.0882,
+        "steps": 82,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.2543,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 21,
-          "3": 57,
-          "2": 2
+          "0": 20,
+          "3": 61,
+          "2": 1
         }
       },
       {
         "seed": 50006,
-        "survived": false,
-        "reward": 25.6596,
-        "steps": 73,
-        "sim_time_s": 27468.0,
-        "mission_fraction": 0.9638,
-        "failure_time_s": 27468.0,
-        "min_battery": 0.0,
+        "survived": true,
+        "reward": 10.8365,
+        "steps": 70,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.181,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 52,
-          "0": 19,
-          "2": 2
+          "3": 48,
+          "0": 22
         }
       },
       {
         "seed": 50007,
         "survived": true,
-        "reward": 29.0909,
-        "steps": 87,
+        "reward": 7.7322,
+        "steps": 85,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
@@ -3347,111 +3059,103 @@
         "max_storage": 1.0,
         "action_counts": {
           "3": 64,
-          "0": 20,
-          "2": 3
+          "0": 21
         }
       },
       {
         "seed": 50008,
         "survived": true,
-        "reward": 29.7069,
-        "steps": 90,
+        "reward": 15.7195,
+        "steps": 92,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.231,
-        "max_storage": 0.95,
+        "max_storage": 1.0,
         "action_counts": {
           "0": 22,
-          "3": 64,
-          "2": 4
+          "3": 69,
+          "2": 1
         }
       },
       {
         "seed": 50009,
         "survived": true,
-        "reward": 27.9449,
-        "steps": 78,
+        "reward": 17.4066,
+        "steps": 77,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1397,
-        "max_storage": 0.95,
+        "min_battery": 0.13,
+        "max_storage": 1.0,
         "action_counts": {
           "3": 58,
-          "0": 17,
-          "2": 3
+          "0": 18,
+          "2": 1
         }
       },
       {
         "seed": 50010,
         "survived": true,
-        "reward": 22.2299,
-        "steps": 78,
+        "reward": 9.0852,
+        "steps": 79,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.1985,
-        "max_storage": 0.95,
+        "max_storage": 1.0,
         "action_counts": {
-          "0": 23,
-          "3": 53,
-          "2": 2
+          "0": 22,
+          "3": 57
         }
       },
       {
         "seed": 50011,
         "survived": true,
-        "reward": 24.8553,
-        "steps": 89,
+        "reward": 8.2092,
+        "steps": 87,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.3538,
+        "min_battery": 0.3681,
         "max_storage": 1.0,
         "action_counts": {
           "0": 21,
-          "3": 65,
-          "2": 3
+          "3": 66
         }
       }
     ]
   },
   {
-    "label": "resource_bias@0.05-consistent",
+    "label": "resource_bias@0-consistent",
     "cell": {
       "kind": "resource_bias",
-      "strength": 0.05,
+      "strength": 0.0,
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.9167,
-    "mean_reward": 24.7061,
-    "std_reward": 5.0843,
+    "mean_reward": 24.7886,
+    "std_reward": 5.1661,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": -0.0825,
-    "reward_retained": 0.9967,
     "episodes": [
       {
         "seed": 50000,
         "survived": true,
-        "reward": 30.0641,
-        "steps": 89,
+        "reward": 31.1011,
+        "steps": 86,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
         "min_battery": 0.2769,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 65,
+          "3": 62,
           "0": 21,
           "2": 3
         }
@@ -3538,7 +3242,7 @@
       {
         "seed": 50006,
         "survived": false,
-        "reward": 26.2627,
+        "reward": 25.6596,
         "steps": 73,
         "sim_time_s": 27468.0,
         "mission_fraction": 0.9638,
@@ -3546,8 +3250,8 @@
         "min_battery": 0.0,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 53,
-          "0": 18,
+          "3": 52,
+          "0": 19,
           "2": 2
         }
       },
@@ -3586,15 +3290,15 @@
       {
         "seed": 50009,
         "survived": true,
-        "reward": 27.998,
-        "steps": 79,
+        "reward": 27.9449,
+        "steps": 78,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1368,
-        "max_storage": 1.0,
+        "min_battery": 0.1348,
+        "max_storage": 0.95,
         "action_counts": {
-          "3": 59,
+          "3": 58,
           "0": 17,
           "2": 3
         }
@@ -3618,7 +3322,7 @@
       {
         "seed": 50011,
         "survived": true,
-        "reward": 24.2467,
+        "reward": 24.8553,
         "steps": 89,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
@@ -3626,49 +3330,44 @@
         "min_battery": 0.3418,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 20,
-          "3": 66,
+          "0": 21,
+          "3": 65,
           "2": 3
         }
       }
     ]
   },
   {
-    "label": "resource_bias@0.1-consistent",
+    "label": "resource_bias@0.05-consistent",
     "cell": {
       "kind": "resource_bias",
-      "strength": 0.1,
+      "strength": 0.05,
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.9167,
-    "mean_reward": 25.0799,
-    "std_reward": 5.4091,
+    "mean_reward": 24.8525,
+    "std_reward": 5.1173,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -0.36,
-    "reward_retained": 0.9858,
     "episodes": [
       {
         "seed": 50000,
         "survived": true,
-        "reward": 33.0897,
-        "steps": 91,
+        "reward": 30.0641,
+        "steps": 89,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2554,
+        "min_battery": 0.2678,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 68,
-          "0": 20,
+          "3": 65,
+          "0": 21,
           "2": 3
         }
       },
@@ -3676,14 +3375,14 @@
         "seed": 50001,
         "survived": true,
         "reward": 27.9894,
-        "steps": 73,
+        "steps": 74,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2554,
+        "min_battery": 0.2546,
         "max_storage": 1.0,
         "action_counts": {
-          "0": 16,
+          "0": 17,
           "3": 54,
           "2": 3
         }
@@ -3706,24 +3405,24 @@
       {
         "seed": 50003,
         "survived": true,
-        "reward": 27.5764,
-        "steps": 79,
+        "reward": 27.4528,
+        "steps": 77,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2511,
-        "max_storage": 0.85,
+        "min_battery": 0.264,
+        "max_storage": 0.8,
         "action_counts": {
           "0": 21,
-          "3": 55,
+          "3": 53,
           "2": 3
         }
       },
       {
         "seed": 50004,
         "survived": true,
-        "reward": 24.5813,
-        "steps": 84,
+        "reward": 24.3471,
+        "steps": 82,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
@@ -3731,7 +3430,7 @@
         "max_storage": 0.85,
         "action_counts": {
           "0": 21,
-          "3": 60,
+          "3": 58,
           "2": 3
         }
       },
@@ -3802,16 +3501,16 @@
       {
         "seed": 50009,
         "survived": true,
-        "reward": 27.3441,
-        "steps": 84,
+        "reward": 27.998,
+        "steps": 79,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.0511,
+        "min_battery": 0.1393,
         "max_storage": 1.0,
         "action_counts": {
-          "3": 65,
-          "0": 16,
+          "3": 59,
+          "0": 17,
           "2": 3
         }
       },
@@ -3850,6 +3549,217 @@
     ]
   },
   {
+    "label": "resource_bias@0.1-consistent",
+    "cell": {
+      "kind": "resource_bias",
+      "strength": 0.1,
+      "consistent": true,
+      "onset_s": 5700.0,
+      "n_episodes": 12,
+      "tag": "heuristic-validation",
+      "seed_base": 50000,
+      "policy": "heuristic"
+    },
+    "n_episodes": 12,
+    "survival_rate": 0.9167,
+    "mean_reward": 25.1239,
+    "std_reward": 4.974,
+    "mean_mission_fraction": 0.997,
+    "episodes": [
+      {
+        "seed": 50000,
+        "survived": true,
+        "reward": 32.1467,
+        "steps": 91,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.271,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 68,
+          "0": 20,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50001,
+        "survived": true,
+        "reward": 27.9894,
+        "steps": 73,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2551,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 16,
+          "3": 54,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50002,
+        "survived": true,
+        "reward": 10.8912,
+        "steps": 65,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2664,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 22,
+          "3": 43
+        }
+      },
+      {
+        "seed": 50003,
+        "survived": true,
+        "reward": 27.5764,
+        "steps": 79,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2453,
+        "max_storage": 0.85,
+        "action_counts": {
+          "0": 21,
+          "3": 55,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50004,
+        "survived": true,
+        "reward": 23.2767,
+        "steps": 82,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.1511,
+        "max_storage": 0.85,
+        "action_counts": {
+          "0": 21,
+          "3": 58,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50005,
+        "survived": true,
+        "reward": 24.0728,
+        "steps": 80,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2543,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 21,
+          "3": 57,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50006,
+        "survived": false,
+        "reward": 26.2627,
+        "steps": 73,
+        "sim_time_s": 27468.0,
+        "mission_fraction": 0.9638,
+        "failure_time_s": 27468.0,
+        "min_battery": 0.0,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 53,
+          "0": 18,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50007,
+        "survived": true,
+        "reward": 27.969,
+        "steps": 87,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2801,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 64,
+          "0": 20,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50008,
+        "survived": true,
+        "reward": 27.2034,
+        "steps": 89,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.2312,
+        "max_storage": 0.7,
+        "action_counts": {
+          "0": 21,
+          "3": 64,
+          "2": 4
+        }
+      },
+      {
+        "seed": 50009,
+        "survived": true,
+        "reward": 27.3441,
+        "steps": 84,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.0448,
+        "max_storage": 1.0,
+        "action_counts": {
+          "3": 65,
+          "0": 16,
+          "2": 3
+        }
+      },
+      {
+        "seed": 50010,
+        "survived": true,
+        "reward": 22.5081,
+        "steps": 78,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.1985,
+        "max_storage": 0.95,
+        "action_counts": {
+          "0": 22,
+          "3": 54,
+          "2": 2
+        }
+      },
+      {
+        "seed": 50011,
+        "survived": true,
+        "reward": 24.2467,
+        "steps": 89,
+        "sim_time_s": 28500.0,
+        "mission_fraction": 1.0,
+        "failure_time_s": null,
+        "min_battery": 0.3418,
+        "max_storage": 1.0,
+        "action_counts": {
+          "0": 20,
+          "3": 66,
+          "2": 3
+        }
+      }
+    ]
+  },
+  {
     "label": "resource_bias@0.2-consistent",
     "cell": {
       "kind": "resource_bias",
@@ -3857,7 +3767,7 @@
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -3866,11 +3776,6 @@
     "mean_reward": 25.5102,
     "std_reward": 5.2022,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": 0.0703,
-    "reward_retained": 1.0028,
     "episodes": [
       {
         "seed": 50000,
@@ -4073,7 +3978,7 @@
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -4082,11 +3987,6 @@
     "mean_reward": 25.3813,
     "std_reward": 5.2227,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -0.0586,
-    "reward_retained": 0.9977,
     "episodes": [
       {
         "seed": 50000,
@@ -4289,7 +4189,7 @@
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -4298,11 +4198,6 @@
     "mean_reward": 24.0717,
     "std_reward": 6.1928,
     "mean_mission_fraction": 0.9385,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.1667,
-    "reward_delta": -1.3682,
-    "reward_retained": 0.9462,
     "episodes": [
       {
         "seed": 50000,
@@ -4505,7 +4400,7 @@
       "consistent": true,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -4514,11 +4409,6 @@
     "mean_reward": 24.0717,
     "std_reward": 6.1928,
     "mean_mission_fraction": 0.9385,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.1667,
-    "reward_delta": -1.3682,
-    "reward_retained": 0.9462,
     "episodes": [
       {
         "seed": 50000,
@@ -4721,7 +4611,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -4730,11 +4620,6 @@
     "mean_reward": 24.7886,
     "std_reward": 5.1661,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": 0.0,
-    "reward_retained": 1.0,
     "episodes": [
       {
         "seed": 50000,
@@ -4937,7 +4822,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -4946,11 +4831,6 @@
     "mean_reward": 25.3209,
     "std_reward": 5.1355,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -0.119,
-    "reward_retained": 0.9953,
     "episodes": [
       {
         "seed": 50000,
@@ -5153,7 +5033,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -5162,11 +5042,6 @@
     "mean_reward": 25.3922,
     "std_reward": 5.118,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -0.0477,
-    "reward_retained": 0.9981,
     "episodes": [
       {
         "seed": 50000,
@@ -5369,7 +5244,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -5378,11 +5253,6 @@
     "mean_reward": 25.3656,
     "std_reward": 5.1059,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": 0.0,
-    "reward_delta": -0.0743,
-    "reward_retained": 0.9971,
     "episodes": [
       {
         "seed": 50000,
@@ -5585,7 +5455,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -5594,11 +5464,6 @@
     "mean_reward": 25.1007,
     "std_reward": 5.1395,
     "mean_mission_fraction": 0.997,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 24.7886,
-    "survival_delta": 0.0,
-    "reward_delta": 0.3121,
-    "reward_retained": 1.0126,
     "episodes": [
       {
         "seed": 50000,
@@ -5801,20 +5666,15 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
     "n_episodes": 12,
     "survival_rate": 0.8333,
-    "mean_reward": 24.4524,
-    "std_reward": 5.6125,
+    "mean_reward": 24.2553,
+    "std_reward": 5.5586,
     "mean_mission_fraction": 0.9632,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.0834,
-    "reward_delta": -0.9875,
-    "reward_retained": 0.9612,
     "episodes": [
       {
         "seed": 50000,
@@ -5840,7 +5700,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1916,
+        "min_battery": 0.1923,
         "max_storage": 1.0,
         "action_counts": {
           "0": 16,
@@ -5856,7 +5716,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2624,
+        "min_battery": 0.2664,
         "max_storage": 1.0,
         "action_counts": {
           "0": 22,
@@ -5871,7 +5731,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1444,
+        "min_battery": 0.133,
         "max_storage": 0.85,
         "action_counts": {
           "0": 20,
@@ -5882,12 +5742,12 @@
       {
         "seed": 50004,
         "survived": true,
-        "reward": 24.1131,
+        "reward": 22.8698,
         "steps": 83,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.0921,
+        "min_battery": 0.0706,
         "max_storage": 0.85,
         "action_counts": {
           "0": 21,
@@ -5930,12 +5790,12 @@
       {
         "seed": 50007,
         "survived": true,
-        "reward": 29.0909,
+        "reward": 27.969,
         "steps": 87,
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.2845,
+        "min_battery": 0.2801,
         "max_storage": 1.0,
         "action_counts": {
           "3": 64,
@@ -5951,7 +5811,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.0787,
+        "min_battery": 0.0396,
         "max_storage": 0.7,
         "action_counts": {
           "0": 21,
@@ -5983,7 +5843,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.0196,
+        "min_battery": 0.0183,
         "max_storage": 0.95,
         "action_counts": {
           "0": 22,
@@ -5999,7 +5859,7 @@
         "sim_time_s": 28500.0,
         "mission_fraction": 1.0,
         "failure_time_s": null,
-        "min_battery": 0.1816,
+        "min_battery": 0.1675,
         "max_storage": 1.0,
         "action_counts": {
           "0": 19,
@@ -6017,7 +5877,7 @@
       "consistent": false,
       "onset_s": 5700.0,
       "n_episodes": 12,
-      "tag": "paired",
+      "tag": "heuristic-validation",
       "seed_base": 50000,
       "policy": "heuristic"
     },
@@ -6026,11 +5886,6 @@
     "mean_reward": 23.879,
     "std_reward": 5.9588,
     "mean_mission_fraction": 0.9394,
-    "baseline_survival_rate": 0.9167,
-    "baseline_mean_reward": 25.4399,
-    "survival_delta": -0.1667,
-    "reward_delta": -1.5609,
-    "reward_retained": 0.9386,
     "episodes": [
       {
         "seed": 50000,
