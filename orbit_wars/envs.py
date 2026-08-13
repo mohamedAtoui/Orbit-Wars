@@ -14,6 +14,7 @@ from typing import Any, ClassVar
 import numpy as np
 from bsk_rl import act, data, obs, sats, scene
 from bsk_rl.sim import dyn, fsw
+from bsk_rl.utils.orbital import random_orbit
 
 # One low-Earth orbit is ~95 minutes. Episodes run five orbits so the agent has
 # to survive several eclipse cycles rather than coasting on its initial charge.
@@ -24,6 +25,32 @@ EPISODE_SECONDS = ORBIT_PERIOD_S * N_ORBITS
 N_AHEAD_IMAGE = 8
 N_AHEAD_OBSERVE = 8
 N_AHEAD_GROUND_STATION = 2
+
+# Enough targets that imaging opportunities are dense across five orbits,
+# without paying the scenario-generation cost of 1000 (0.83s vs 0.31s per reset).
+N_TARGETS = 500
+
+ORBIT_ALTITUDE_KM = 500.0
+ORBIT_INCLINATION_DEG = 45.0
+
+
+def pinned_orbit():
+    """Fixed orbit geometry with only the phase randomized.
+
+    ``random_orbit`` defaults randomize inclination and RAAN, which produces a
+    high-beta, eclipse-free orbit on roughly 20% of episodes. That would make
+    the eclipse spoof a silent no-op on those episodes. Pinning the geometry
+    also holds eclipse structure constant across episodes, so attack effects
+    are not confounded by orbit-to-orbit variation; only the starting phase
+    varies.
+    """
+    return random_orbit(
+        i=ORBIT_INCLINATION_DEG,
+        alt=ORBIT_ALTITUDE_KM,
+        Omega=0.0,
+        omega=0.0,
+        f=float(np.random.uniform(0.0, 360.0)),
+    )
 
 CHARGE_DURATION_S = 600.0
 DESAT_DURATION_S = 300.0
@@ -81,6 +108,7 @@ def default_sat_args(**overrides: Any) -> dict[str, Any]:
     charging.
     """
     args: dict[str, Any] = dict(
+        oe=pinned_orbit,
         imageAttErrorRequirement=0.01,
         imageRateErrorRequirement=0.01,
         batteryStorageCapacity=80.0 * 3600.0,
@@ -101,7 +129,7 @@ def default_sat_args(**overrides: Any) -> dict[str, Any]:
 
 def make_env(
     seed: int | None = None,
-    n_targets: int = 1000,
+    n_targets: int = N_TARGETS,
     time_limit: float = EPISODE_SECONDS,
     obs_type: type = np.ndarray,
     sat_args: dict[str, Any] | None = None,

@@ -57,6 +57,19 @@ def probe() -> dict:
     def public(mod):
         return sorted(n for n in dir(mod) if not n.startswith("_"))
 
+    import inspect
+
+    from bsk_rl.utils import orbital
+
+    report["utils.orbital"] = public(orbital)
+    for fn_name in ("random_orbit", "walker_delta", "rv2HN", "elevation"):
+        fn = getattr(orbital, fn_name, None)
+        if fn is not None:
+            try:
+                report[f"orbital.{fn_name}"] = f"{fn_name}{inspect.signature(fn)}"
+            except (TypeError, ValueError):
+                pass
+
     report["top_level"] = public(bsk_rl)
     report["sats"] = public(sats)
     report["obs"] = public(obs)
@@ -188,6 +201,178 @@ def smoke(n_steps: int = 100) -> dict:
     result = run_smoke(n_steps=n_steps)
     volume.commit()
     return result
+
+
+@app.function(cpu=4.0, timeout=1800)
+def bench(n_targets: int = 1000) -> dict:
+    """Separate reset cost from step cost -- they budget very differently."""
+    import json
+    import time
+
+    import numpy as np
+
+    from orbit_wars.envs import make_env
+
+    reset_times = []
+    env = None
+    for i in range(5):
+        if env is not None:
+            env.close()
+        started = time.perf_counter()
+        env = make_env(seed=i, n_targets=n_targets)
+        env.reset(seed=i)
+        reset_times.append(time.perf_counter() - started)
+
+    rng = np.random.default_rng(0)
+    step_times = []
+    for _ in range(60):
+        started = time.perf_counter()
+        _, _, terminated, truncated, _ = env.step(int(rng.integers(env.action_space.n)))
+        step_times.append(time.perf_counter() - started)
+        if terminated or truncated:
+            break
+    env.close()
+
+    # The eclipse spoof is the headline attack, so confirm eclipses actually
+    # occur on these orbits rather than assuming it.
+    from orbit_wars.envs import observation_index_map
+
+    index_map = observation_index_map(seed=0)
+    eclipse_indices = [i for name, i in index_map["index"].items() if name.startswith("eclipse")]
+    eclipse_seen = []
+    for seed in range(6):
+        probe_env = make_env(seed=seed, n_targets=50)
+        observation, _ = probe_env.reset(seed=seed)
+        eclipse_seen.append([round(float(np.asarray(observation)[i]), 4) for i in eclipse_indices])
+        probe_env.close()
+
+    result = {
+        "n_targets": n_targets,
+        "mean_reset_s": round(float(np.mean(reset_times)), 3),
+        "mean_step_s": round(float(np.mean(step_times)), 4),
+        "steps_measured": len(step_times),
+        "reset_equivalent_steps": round(float(np.mean(reset_times) / np.mean(step_times)), 1),
+        "eclipse_obs_by_seed": eclipse_seen,
+    }
+    print(json.dumps(result, indent=2))
+    return result
+
+
+@app.function(cpu=4.0, timeout=1800)
+def orbit_check(n_seeds: int = 10) -> dict:
+    """Confirm eclipses occur on every episode, and find the reset-cost driver.
+
+    Some randomly-drawn orbits are eclipse-free (high beta angle), which would
+    silently make the headline eclipse spoof a no-op on those episodes.
+    """
+    import json
+    import time
+
+    import numpy as np
+
+    from orbit_wars.envs import OrbitWarsSatellite, make_env, observation_index_map
+
+    class_defaults = OrbitWarsSatellite.default_sat_args()
+    report: dict = {
+        "default_utc_init": str(class_defaults.get("utc_init"))[:120],
+        "default_oe": str(class_defaults.get("oe"))[:120],
+    }
+
+    index_map = observation_index_map(seed=0)
+    eclipse_indices = [i for name, i in index_map["index"].items() if name.startswith("eclipse")]
+
+    for label in ("random", "pinned"):
+        degenerate = 0
+        samples = []
+        for seed in range(n_seeds):
+            kwargs = {"n_targets": 50}
+            if label == "pinned":
+                kwargs["sat_args"] = {"oe": _pinned_orbit()}
+            env = make_env(seed=seed, **kwargs)
+            observation, _ = env.reset(seed=seed)
+            values = [float(np.asarray(observation)[i]) for i in eclipse_indices]
+            samples.append([round(v, 4) for v in values])
+            # Both entries near zero means no eclipse transition was found.
+            if max(abs(v) for v in values) < 1e-3:
+                degenerate += 1
+            env.close()
+        report[label] = {"degenerate_episodes": degenerate, "of": n_seeds, "samples": samples}
+
+    # Is scenario target generation what makes reset expensive?
+    for n_targets in (1000, 200):
+        times = []
+        for seed in range(3):
+            started = time.perf_counter()
+            env = make_env(seed=seed, n_targets=n_targets)
+            env.reset(seed=seed)
+            times.append(time.perf_counter() - started)
+            env.close()
+        report[f"reset_s_n_targets_{n_targets}"] = round(float(np.mean(times)), 3)
+
+    print(json.dumps(report, indent=2))
+    return report
+
+
+def _pinned_orbit():
+    """Fixed 500 km, 45-degree orbit with only the phase randomized."""
+    import numpy as np
+    from bsk_rl.utils.orbital import random_orbit
+
+    return lambda: random_orbit(
+        i=45.0, alt=500.0, Omega=0.0, omega=0.0, f=float(np.random.uniform(0.0, 360.0))
+    )
+
+
+@app.function(cpu=16.0, memory=32768, timeout=6 * 3600, volumes={RESULTS: volume})
+def train(
+    total_timesteps: int = 1_000_000,
+    n_envs: int = 16,
+    seed: int = 0,
+    tag: str = "baseline",
+) -> dict:
+    """Phase 1: train the baseline operator.
+
+    CPU-only by design: Basilisk is CPU-bound and the policy is a small MLP, so
+    parallelism belongs in the environment workers rather than a GPU.
+    """
+    from orbit_wars.train import train as run_train
+
+    summary = run_train(
+        f"{RESULTS}/{tag}",
+        total_timesteps=total_timesteps,
+        n_envs=n_envs,
+        seed=seed,
+    )
+    volume.commit()
+    return summary
+
+
+@app.function(cpu=8.0, memory=16384, timeout=2 * 3600, volumes={RESULTS: volume})
+def evaluate_baseline(tag: str = "baseline", n_episodes: int = 20, seed: int = 10_000) -> dict:
+    """Compare the trained policy against the heuristic operator on clean rollouts."""
+    import json
+
+    from stable_baselines3 import PPO
+
+    from orbit_wars.evaluate import evaluate, sb3_policy
+    from orbit_wars.envs import observation_index_map
+    from orbit_wars.policies import HeuristicOperator
+
+    seeds = [seed + i for i in range(n_episodes)]
+    model = PPO.load(f"{RESULTS}/{tag}/policy", device="cpu")
+
+    results = {
+        "ppo": evaluate(sb3_policy(model), seeds),
+        "heuristic": evaluate(HeuristicOperator(observation_index_map(seed=0)), seeds),
+    }
+    with open(f"{RESULTS}/{tag}/baseline_eval.json", "w") as handle:
+        json.dump(results, handle, indent=2)
+    volume.commit()
+
+    return {
+        name: {k: v for k, v in result.items() if k != "episodes"}
+        for name, result in results.items()
+    }
 
 
 @app.local_entrypoint()

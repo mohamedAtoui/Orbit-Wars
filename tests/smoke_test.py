@@ -65,6 +65,24 @@ def test_heuristic_operator_survives_full_mission():
     env.close()
 
 
+def test_every_episode_has_an_eclipse():
+    """The eclipse spoof is a no-op on eclipse-free orbits.
+
+    Default orbit randomization produced a high-beta, eclipse-free orbit on
+    ~20% of episodes; the pinned orbit must eliminate that entirely.
+    """
+    index_map = observation_index_map(seed=0)
+    eclipse_indices = [i for name, i in index_map["index"].items() if name.startswith("eclipse")]
+    assert eclipse_indices, "no eclipse fields in the observation"
+
+    for seed in range(8):
+        env = make_env(seed=seed, n_targets=50)
+        observation, _ = env.reset(seed=seed)
+        values = [abs(float(np.asarray(observation)[i])) for i in eclipse_indices]
+        assert max(values) > 1e-3, f"seed {seed} has no eclipse transition: {values}"
+        env.close()
+
+
 def test_env_is_seed_reproducible():
     first, _ = make_env(seed=7).reset(seed=7)
     second, _ = make_env(seed=7).reset(seed=7)
