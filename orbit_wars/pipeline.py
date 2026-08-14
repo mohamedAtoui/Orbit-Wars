@@ -13,6 +13,7 @@ from orbit_wars.attacks import build_attack
 from orbit_wars.detector import (
     DynamicsResidualDetector,
     GeometryConsistencyDetector,
+    PowerBalanceDetector,
     RandomDetector,
     nonparametric_threshold,
 )
@@ -52,6 +53,8 @@ def run_detection_experiment(
     fit_info = head_a.fit(train_telemetry, epochs=epochs)
 
     head_b = GeometryConsistencyDetector(index_map)
+    head_c = PowerBalanceDetector(index_map, n_actions=n_actions)
+    power_fit = head_c.fit(train_telemetry)
     control = RandomDetector(seed=0)
 
     # Threshold on held-out clean episodes, never on the training telemetry.
@@ -74,6 +77,15 @@ def run_detection_experiment(
     telemanom_threshold = nonparametric_threshold(np.concatenate(head_a_calib))
 
     geometry_calib = [head_b.score(t) for t in calib_telemetry]
+    power_calib = [head_c.score(t, anchor_s=onset_s) for t in calib_telemetry]
+    # Head C thresholds a physical disagreement in charge fraction. Set it from
+    # clean data at the same alarm budget as the learned detectors so it is not
+    # quietly granted a more permissive operating point.
+    power_threshold = threshold_at_alarm_rate(
+        calib_telemetry, power_calib, target_alarms_per_hour
+    )
+    head_c.tolerance = float(power_threshold)
+
     clean_rates = {
         "dynamics_residual": pooled_false_positive_rate(
             calib_telemetry, head_a_calib, threshold_a
@@ -84,10 +96,14 @@ def run_detection_experiment(
         "geometry": pooled_false_positive_rate(
             calib_telemetry, geometry_calib, head_b.tolerance_s
         ),
+        "power_balance": pooled_false_positive_rate(
+            calib_telemetry, power_calib, power_threshold
+        ),
     }
 
     results: dict[str, Any] = {
         "fit": fit_info,
+        "power_balance_fit": power_fit,
         "target_alarms_per_hour": target_alarms_per_hour,
         "threshold_dynamics_residual": round(float(threshold_a), 4),
         "threshold_random_control": round(float(threshold_control), 4),
@@ -97,7 +113,12 @@ def run_detection_experiment(
     }
 
     for spec in attack_specs:
-        per_episode = {"dynamics_residual": [], "geometry": [], "random_control": []}
+        per_episode = {
+            "dynamics_residual": [],
+            "geometry": [],
+            "power_balance": [],
+            "random_control": [],
+        }
         mission = {"survived": [], "reward": []}
 
         for seed in eval_seeds:
@@ -129,6 +150,15 @@ def run_detection_experiment(
                     telemetry,
                     head_b.score(telemetry),
                     head_b.tolerance_s,
+                    onset_s,
+                    failure_time,
+                )
+            )
+            per_episode["power_balance"].append(
+                episode_detection_metrics(
+                    telemetry,
+                    head_c.score(telemetry, anchor_s=onset_s),
+                    power_threshold,
                     onset_s,
                     failure_time,
                 )

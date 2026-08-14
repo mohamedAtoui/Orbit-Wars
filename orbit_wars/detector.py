@@ -209,6 +209,103 @@ class GeometryConsistencyDetector:
         return self.score(telemetry, orbit_period_s) > self.tolerance_s
 
 
+class PowerBalanceDetector:
+    """Head C: analytical redundancy on the battery.
+
+    A consistent bias is invisible to Head A because it preserves every
+    step-to-step difference, and invisible to Head B because eclipse geometry
+    says nothing about stored charge. This is the classical unobservable case:
+    a bias lying in the null space of the measurement model is absorbed into
+    the state estimate and cannot be detected from that sensor alone, at any
+    magnitude. The standard remedy is analytical redundancy -- predict the same
+    quantity from an independent physical model and compare.
+
+    Here the redundant model is the power balance. Charge accumulates at a rate
+    set by whether the satellite is in sunlight (solar input) and by which mode
+    it was commanded into (load), both of which are known without reading the
+    battery sensor at all:
+
+        d(charge)/dt = solar * (1 - in_eclipse) - load[action]
+
+    The coefficients are fitted by least squares on clean telemetry, then the
+    model is *integrated* from a trusted anchor rather than differenced. That
+    distinction is the whole point: differencing cancels a constant bias,
+    integrating exposes it as a growing disagreement with the reported level.
+
+    The anchor is the pre-attack segment of the episode, which is realistic --
+    a ground station verifies state on contact, and the attack begins after.
+    """
+
+    def __init__(self, index_map: dict[str, Any], n_actions: int, tolerance: float = 0.10):
+        self.index_map = index_map
+        self.n_actions = n_actions
+        self.tolerance = tolerance
+        self.battery_index = index_map["index"]["sat_props.battery_charge_fraction"]
+        self.eclipse_start_index = index_map["index"].get("eclipse[0]")
+        self.eclipse_end_index = index_map["index"].get("eclipse[1]")
+        self.coefficients: np.ndarray | None = None
+
+    def _in_eclipse(self, observation: np.ndarray) -> float:
+        if self.eclipse_start_index is None or self.eclipse_end_index is None:
+            return 0.0
+        return float(observation[self.eclipse_end_index] < observation[self.eclipse_start_index])
+
+    def _design_row(self, row: dict[str, Any], observation: np.ndarray) -> np.ndarray:
+        """[sunlight-seconds, then one column of eclipse-seconds per action]."""
+        dt = float(row["dt"])
+        sunlit = 1.0 - self._in_eclipse(observation)
+        features = np.zeros(1 + self.n_actions, dtype=float)
+        features[0] = sunlit * dt
+        features[1 + int(row["action"])] = dt
+        return features
+
+    def fit(self, telemetry: list[dict[str, Any]]) -> dict:
+        """Identify solar and per-action load coefficients from clean telemetry."""
+        rows, targets = [], []
+        for row in telemetry:
+            observation = np.asarray(row["observed"], dtype=float)
+            next_observation = np.asarray(row["next_observed"], dtype=float)
+            rows.append(self._design_row(row, observation))
+            targets.append(
+                float(next_observation[self.battery_index] - observation[self.battery_index])
+            )
+
+        design = np.stack(rows)
+        target = np.asarray(targets)
+        self.coefficients, *_ = np.linalg.lstsq(design, target, rcond=None)
+        residual = design @ self.coefficients - target
+        return {
+            "rmse_charge_fraction_per_step": float(np.sqrt(np.mean(residual**2))),
+            "n_samples": len(telemetry),
+        }
+
+    def score(self, telemetry: list[dict[str, Any]], anchor_s: float = 0.0) -> np.ndarray:
+        """Absolute disagreement between reported charge and the integrated model.
+
+        Integration is anchored at the last sample at or before ``anchor_s``, so
+        the reference point comes from the clean segment of the episode.
+        """
+        if self.coefficients is None:
+            raise RuntimeError("detector not fitted")
+
+        anchor_index = 0
+        for i, row in enumerate(telemetry):
+            if float(row["t"]) <= anchor_s:
+                anchor_index = i
+
+        predicted = float(np.asarray(telemetry[anchor_index]["observed"])[self.battery_index])
+        scores = np.zeros(len(telemetry))
+        for i in range(anchor_index, len(telemetry)):
+            row = telemetry[i]
+            observation = np.asarray(row["observed"], dtype=float)
+            predicted = float(
+                np.clip(predicted + self._design_row(row, observation) @ self.coefficients, 0.0, 1.0)
+            )
+            reported = float(np.asarray(row["next_observed"])[self.battery_index])
+            scores[i] = abs(reported - predicted)
+        return scores
+
+
 class RandomDetector:
     """Control baseline.
 
