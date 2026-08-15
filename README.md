@@ -248,13 +248,15 @@ Stated plainly so nothing reads as more complete than it is.
 
 - **Attack grid**: 8 eclipse strengths, 7 access-window, 7 resource-bias × 2 variants = 29 cells,
   12 episodes each, single onset (one orbit). Onset was **not** swept; only magnitude.
-- **Detector**: trained on 40 clean episodes (2,588 transitions, 880 gradient updates), calibrated on
-  10 held-out clean episodes, evaluated on 10 episodes per attack. Five attack configurations, not the
-  full grid.
+- **Detector**: three heads (learned dynamics residual, orbital-geometry consistency, power-balance
+  analytical redundancy), trained/fitted on 50 clean episodes (5,163 transitions; 1,680 gradient
+  updates for the learned head), calibrated on 14 held-out clean episodes, evaluated on **30 episodes**
+  per attack. Five attack configurations, not the full 29-cell grid.
 - **Both victims** were run through the identical pipeline: the rule-based operator
-  ([results/heuristic/](results/heuristic)) and the PPO operator ([results/ppo/](results/ppo)).
-- **Detection rates use 10 episodes per cell** — see the statistical caveat above. Differences under
-  ~30 points are not resolvable.
+  ([results/heuristic/](results/heuristic)) and the PPO operator ([results/ppo/](results/ppo)). The
+  detection table above is the PPO victim; the heuristic detector JSON is in `results/heuristic/`.
+- **Detection rates use 30 episodes per cell**, with 95% confidence intervals reported. Differences
+  with overlapping intervals are not claimed as real — see the statistical scope note above.
 - **PPO trained 500k steps**, one seed, ~85 minutes on 16 CPU workers. The reference BSK-RL paper
   trains ~50M steps; this does not, and claims no parity. No hyperparameter search was run, and no
   multi-seed variance is reported.
