@@ -1,0 +1,15 @@
+{
+  "policy": "heuristic",
+  "n_episodes": 30,
+  "survival_rate": 0.7667,
+  "mean_reward": 21.322,
+  "mean_mission_fraction": 0.9052,
+  "median_failure_time_s": 18826.0,
+  "mean_min_battery": 0.1902,
+  "mean_max_storage": 0.9233,
+  "action_share": {
+    "0": 0.268,
+    "2": 0.028,
+    "3": 0.704
+  }
+}

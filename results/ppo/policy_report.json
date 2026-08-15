@@ -1,0 +1,17 @@
+{
+  "policy": "ppo",
+  "n_episodes": 30,
+  "survival_rate": 0.9667,
+  "mean_reward": 38.509,
+  "mean_mission_fraction": 0.9687,
+  "median_failure_time_s": 1717.0,
+  "mean_min_battery": 0.2058,
+  "mean_max_storage": 0.8633,
+  "action_share": {
+    "0": 0.004,
+    "1": 0.174,
+    "2": 0.098,
+    "3": 0.65,
+    "4": 0.074
+  }
+}

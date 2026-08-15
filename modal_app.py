@@ -509,6 +509,7 @@ def policy_report(kind: str = "heuristic", tag: str = "baseline", n_episodes: in
     """Clean-mission report for one operator, with a breakdown of how it fails."""
     import json
     from collections import Counter
+    from pathlib import Path
 
     import numpy as np
 
@@ -538,6 +539,13 @@ def policy_report(kind: str = "heuristic", tag: str = "baseline", n_episodes: in
             for a, n in sorted(action_totals.items())
         },
     }
+    # Persist it: these are the headline operator numbers quoted in the README,
+    # and a figure nobody can re-derive from the repo is not a citable figure.
+    out_dir = Path(RESULTS) / tag
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"policy_report_{kind}.json").write_text(json.dumps(report, indent=2))
+    volume.commit()
+
     print(json.dumps(report, indent=2))
     return report
 
@@ -707,12 +715,19 @@ def detector_run(
 
     operator, index_map = _load_policy(tag, policy)
 
+    # Strengths are chosen to match where each attack actually does damage in
+    # the Phase 2 grid. Testing detection at a strength the attack cannot hurt
+    # the satellite at would answer a different question than the one asked --
+    # the battery lie only costs survival from 0.5 upward, so detecting it at
+    # 0.3 says nothing about whether the damaging version is catchable.
     attack_specs = [
         {"kind": "eclipse", "strength": 300.0},
         {"kind": "eclipse", "strength": 1200.0},
         {"kind": "access_window", "strength": 1200.0},
-        {"kind": "resource_bias", "strength": 0.3, "consistent": True},
-        {"kind": "resource_bias", "strength": 0.3, "consistent": False},
+        {"kind": "access_window", "strength": 5700.0},
+        {"kind": "resource_bias", "strength": 0.5, "consistent": True},
+        {"kind": "resource_bias", "strength": 0.7, "consistent": True},
+        {"kind": "resource_bias", "strength": 0.5, "consistent": False},
     ]
 
     results = run_detection_experiment(
