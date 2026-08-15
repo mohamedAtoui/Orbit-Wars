@@ -26,6 +26,7 @@ PALETTE = {
     "geometry": "#1b998b",
     "dynamics_residual": "#2e86ab",
     "random_control": "#9aa0a6",
+    "power_balance": "#f0a202",
 }
 
 
@@ -97,15 +98,17 @@ def plot_detector_comparison(results: dict[str, Any], out_path: str) -> str:
             label += " (consistent)" if spec.get("consistent", True) else " (jittered)"
         labels.append(label)
 
-    detectors = ["geometry", "dynamics_residual", "random_control"]
+    detectors = [d for d in ("geometry", "power_balance", "dynamics_residual", "random_control")
+                 if d in attacks[0]["detectors"]]
     x = np.arange(len(labels))
-    width = 0.26
+    width = 0.8 / len(detectors)
 
-    fig, (top, bottom) = plt.subplots(2, 1, figsize=(10, 7))
+    offset = (len(detectors) - 1) / 2
+    fig, (top, bottom) = plt.subplots(2, 1, figsize=(11, 7))
 
     for i, name in enumerate(detectors):
         rates = [100 * a["detectors"][name]["detection_rate"] for a in attacks]
-        top.bar(x + (i - 1) * width, rates, width, label=name, color=PALETTE[name])
+        top.bar(x + (i - offset) * width, rates, width, label=name, color=PALETTE[name])
     top.set_ylabel("detection rate (%)")
     top.set_xticks(x)
     top.set_xticklabels(labels, fontsize=8)
@@ -121,7 +124,7 @@ def plot_detector_comparison(results: dict[str, Any], out_path: str) -> str:
         latencies = [
             a["detectors"][name]["median_latency_s"] or np.nan for a in attacks
         ]
-        bottom.bar(x + (i - 1) * width, latencies, width, label=name, color=PALETTE[name])
+        bottom.bar(x + (i - offset) * width, latencies, width, label=name, color=PALETTE[name])
     bottom.set_ylabel("median detection latency (s)")
     bottom.set_xticks(x)
     bottom.set_xticklabels(labels, fontsize=8)

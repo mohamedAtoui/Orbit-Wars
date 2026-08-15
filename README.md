@@ -6,13 +6,17 @@ catches the attack from telemetry before the mission fails.
 ![headline](results/ppo/headline.png)
 
 *The trained operator, under a spoof that over-reports battery charge by 70%. The two traces are
-identical before onset — that is the strength-0 invariant, shown visually. The battery reaches zero
-and the mission ends, and **no detector fires at any point**.*
+identical before onset — that is the strength-0 invariant, shown visually. The battery is driven to
+zero and the mission ends; the power-balance head catches it **7,097 s (118 min) beforehand**. Neither
+of the other two detectors ever fires on this attack.*
 
-**The finding this project actually produced:** detection is easy exactly where the attack is
-harmless, and blind exactly where it works. The eclipse spoof halves the rule-based operator's
-survival and is caught in 170 s with zero false alarms — but the *trained* policy ignores it entirely.
-The consistent battery bias still costs the trained policy survival, and no telemetry detector sees it.
+**The finding this project actually produced:** the attacks that matter are not the ones that are easy
+to detect, and no single detector covers them. The eclipse spoof halves the rule-based operator's
+survival and is caught in 159 s with zero false alarms — but the *trained* policy ignores it entirely,
+having learned to manage power without ever keying on eclipse timing. What still costs the trained
+policy survival is the battery over-report, which is invisible to both the learned residual detector
+and the geometry check. Catching it needs a third head that predicts stored charge from an independent
+physical model rather than reading the compromised sensor.
 
 ---
 
@@ -135,7 +139,7 @@ logic is a threshold test. The trained policy gives a genuine dose-response on t
 
 ## Detection
 
-Two heads, because they fail differently and the difference *is* the result.
+Three heads, because they fail differently and the difference *is* the result.
 
 **Head A — learned dynamics residual.** Predicts the next observation from the current observation, the
 action, and the elapsed time; the prediction error is the anomaly score, thresholded with Hundman et
@@ -147,42 +151,65 @@ steps span 60 or 600 simulated seconds, and a model ignoring `dt` attributes tha
 orbit. The satellite knows its own position and velocity, so it can propagate the geometry and check the
 reported values against physics. No learned component, and Telemanom structurally cannot have it.
 
+**Head C — power-balance analytical redundancy.** A consistent bias is invisible to Head A because it
+preserves every step-to-step difference, and invisible to Head B because eclipse geometry says nothing
+about stored charge. That is the classical unobservable case in fault detection: a bias lying in the
+null space of the measurement model is absorbed into the state estimate and cannot be recovered from
+that sensor at any magnitude. The textbook remedy is **analytical redundancy** — predict the same
+quantity from an independent model:
+
+```
+d(charge)/dt = solar · (1 − in_eclipse) − load[action]
+```
+
+Both inputs are known without reading the battery sensor: sunlight from orbital geometry (which Head B
+independently validates), and load from the mode the operator itself commanded. Coefficients are fitted
+by least squares on clean telemetry, then the model is **integrated** from a pre-attack anchor rather
+than differenced. That is the entire mechanism — a constant bias cancels under differencing and
+accumulates under integration.
+
 ![detector](results/ppo/detector_comparison.png)
 
-All learned-score detectors share a **0.1 alarms/hour budget** on clean telemetry — measured pooled
-rates 0.099 (PPO) and 0.100 (rule-based). Detector trained on clean rollouts only; thresholds
-calibrated on held-out clean episodes; 10 episodes per cell.
+All score-based detectors share a **0.1 alarms/hour budget** on clean telemetry (measured pooled 0.098),
+so none can buy detection rate by alarming more often. Detector trained on clean rollouts only;
+thresholds calibrated on held-out clean episodes. **PPO operator, 30 episodes per cell**, 95% CI in
+brackets.
 
-**PPO operator:**
+| attack | mission effect | geometry | power balance | dynamics residual | random control |
+|---|---|---|---|---|---|
+| eclipse 300 s | none | **100% @ 159 s** [100–100] | 0% | 40% [22–58] | 67% [50–84] |
+| eclipse 1200 s | none | **100% @ 159 s** [100–100] | 0% | 27% [11–42] | 53% [35–71] |
+| access window | reward 38.2 → 32.1 | 0% (blind) | 17% [3–30] | **83% @ 5,794 s** [70–97] | 53% [35–71] |
+| resource bias 0.3 consistent | survival −0.03 | 0% (blind) | **83% @ 15,113 s** [70–97] | 37% [19–54] | 63% [46–81] |
+| resource bias 0.3 jittered | survival −0.07 | 0% (blind) | **87% @ 14,715 s** [75–99] | 57% [39–74] | 47% [29–65] |
 
-| attack | mission effect | geometry | dynamics residual | random control |
-|---|---|---|---|---|
-| eclipse 300 s | none | **100% @ 202 s** | 50% @ 3,527 s | 30% |
-| eclipse 1200 s | none | **100% @ 202 s** | 50% @ 4,040 s | 70% |
-| access window 1200 s | reward 38.2 → 30.9 | 0% (blind) | **90% @ 3,726 s** | 40% |
-| resource bias 0.3 consistent | survival −0.10 | 0% (blind) | 50% @ 3,527 s | 20% |
-| resource bias 0.3 jittered | survival −0.10 | 0% (blind) | 60% @ 7,414 s | 30% |
+**Findings, including the unflattering ones.**
 
-**Findings.**
+1. **A random detector scores 47–67% on every attack.** This is the single most important number in the
+   table. Over a multi-hour post-onset window, "did any alarm fire?" is nearly free at any usable alarm
+   budget — so **detection rate is a weak metric and latency is the discriminating one**. This is the
+   Kim et al. failure mode reappearing in a different guise, and it is only visible because the control
+   is reported alongside every result.
+2. **Only the geometry head is unambiguously better than chance**: 100% detection [CI 100–100] at
+   **159 s**, with zero false alarms, against the control's 67% at 7,804 s. A ~50× latency margin, not a
+   detection-rate margin.
+3. **Analytical redundancy recovers the "undetectable" attack.** Head C detects the consistent bias at
+   83% [70–97] where both other heads are structurally blind at 0%. But its advantage over the random
+   control (63% [46–81]) has **overlapping confidence intervals**, and its latency (~15,100 s) is only
+   modestly better than the control's (~18,100 s). The mechanism is sound and the effect is real, but at
+   30 episodes this is **suggestive rather than established**.
+4. **The learned residual detector does not beat the random control on eclipse or resource bias** —
+   on eclipse it is *worse* (27–40% vs 53–67%). Its one genuine win is the access-window spoof, 83%
+   [70–97] against 53% [35–71]. A Telemanom-style detector is therefore not, on its own, a defence for
+   this threat model.
 
-1. **The physics prior wins decisively where it applies.** On eclipse spoofs the geometry head detects
-   100% of attacks in ~200 s with zero false alarms, 15–20× faster than the learned detector. Against
-   the rule-based operator it buys a median 17,232 s of lead time before failure.
-2. **The learned head is the only thing that sees the access-window spoof** (90% at 3,726 s), where
-   geometry has no signal at all. The heads are complementary, not redundant.
-3. **The attacks that matter are the ones detection handles worst.** The eclipse spoof is the most
-   detectable and does nothing to the trained policy. The resource bias is the least detectable — it
-   preserves every step-to-step difference, so the residual head has little to fire on, and no
-   geometric anchor exists for stored charge — and it is the one that still costs the trained policy
-   survival. Against the rule-based operator the learned detector scored it at exactly the random
-   control's rate (60% vs 60%).
+The through-line: **physics-based heads carry this problem, and the learned head largely does not.**
+Each attack is caught by exactly one head, and each head is blind to the others — geometry for eclipse,
+analytical redundancy for battery bias, learned residual for access windows.
 
-**Statistical caveat, stated plainly.** Detection rates come from 10 episodes per cell, so a reported
-50% is 5 episodes out of 10 and the confidence interval is very wide (roughly ±30 points). Differences
-under about 30 points — including "50% vs 20%" for resource bias on PPO — are **not resolvable at this
-sample size**, and should not be read as one detector beating another. The claims that survive this are
-the large ones: geometry's ~100% at ~200 s versus the residual head's ~50% at thousands of seconds, and
-the residual head's 90% on the access window against geometry's structural 0%.
+**Statistical scope.** 30 episodes per cell. Differences with overlapping CIs above are not claimed as
+real. Only two results survive that bar cleanly: geometry's 100%-at-159 s, and the residual head's
+access-window advantage.
 
 ### Why there are no point-adjusted F1 numbers here
 

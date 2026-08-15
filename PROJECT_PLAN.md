@@ -1,5 +1,16 @@
 # Orbit Wars — Build Plan
 
+> **This is the plan as written before the build, kept as a record of intent. It is not the results.**
+> See [README.md](README.md) for what was actually measured. Three of its predictions did not survive
+> contact:
+>
+> * It planned a **two-head** detector. A third head (power-balance analytical redundancy) turned out
+>   to be necessary, and is the only one that sees the attack that matters against the trained policy.
+> * It predicted the consistent resource bias would be **undetectable from telemetry alone**. That is
+>   true for both heads it planned, but false in general — analytical redundancy recovers it.
+> * It assumed the eclipse spoof would be the headline attack. It is, against the rule-based operator;
+>   the trained policy ignores it completely.
+
 ## Context
 
 `Orbit-Wars` is an empty repo (`.git` only). The project takes its name from the repo. The goal is the

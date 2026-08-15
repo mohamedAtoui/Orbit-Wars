@@ -1,18 +1,23 @@
 {
   "fit": {
-    "final_loss": 0.008153877659317325,
-    "first_loss": 0.12974317174623995,
-    "n_samples": 4202,
-    "n_gradient_updates": 1360
+    "final_loss": 0.007293218613735267,
+    "first_loss": 0.11577172878952253,
+    "n_samples": 5163,
+    "n_gradient_updates": 1680
+  },
+  "power_balance_fit": {
+    "rmse_charge_fraction_per_step": 0.10317848265408201,
+    "n_samples": 5163
   },
   "target_alarms_per_hour": 0.1,
-  "threshold_dynamics_residual": 9.0778,
-  "threshold_random_control": 0.9922,
-  "threshold_telemanom_rule_reference": 10.5273,
+  "threshold_dynamics_residual": 9.108,
+  "threshold_random_control": 0.9917,
+  "threshold_telemanom_rule_reference": 11.5308,
   "clean_alarms_per_hour": {
-    "dynamics_residual": 0.099,
-    "random_control": 0.099,
-    "geometry": 0.0
+    "dynamics_residual": 0.0983,
+    "random_control": 0.0983,
+    "geometry": 0.0,
+    "power_balance": 0.0983
   },
   "attacks": [
     {
@@ -22,35 +27,44 @@
       },
       "mission": {
         "survival_rate": 1.0,
-        "mean_reward": 35.827
+        "mean_reward": 37.599
       },
       "detectors": {
         "dynamics_residual": {
-          "n_episodes": 10,
-          "detection_rate": 0.5,
-          "median_latency_s": 3527.0,
-          "mean_latency_s": 6721.4,
+          "n_episodes": 30,
+          "detection_rate": 0.4,
+          "median_latency_s": 5418.0,
+          "mean_latency_s": 7316.0,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.232
         },
         "geometry": {
-          "n_episodes": 10,
+          "n_episodes": 30,
           "detection_rate": 1.0,
-          "median_latency_s": 201.5,
-          "mean_latency_s": 207.2,
+          "median_latency_s": 159.5,
+          "mean_latency_s": 205.2,
+          "median_lead_time_s": null,
+          "caught_before_failure_rate": null,
+          "mean_false_alarms_per_hour": 0.0
+        },
+        "power_balance": {
+          "n_episodes": 30,
+          "detection_rate": 0.0,
+          "median_latency_s": null,
+          "mean_latency_s": null,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
           "mean_false_alarms_per_hour": 0.0
         },
         "random_control": {
-          "n_episodes": 10,
-          "detection_rate": 0.3,
-          "median_latency_s": 1812.0,
-          "mean_latency_s": 2596.0,
+          "n_episodes": 30,
+          "detection_rate": 0.6667,
+          "median_latency_s": 7804.0,
+          "mean_latency_s": 9726.5,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.126
+          "mean_false_alarms_per_hour": 0.147
         }
       }
     },
@@ -61,35 +75,44 @@
       },
       "mission": {
         "survival_rate": 1.0,
-        "mean_reward": 35.799
+        "mean_reward": 37.63
       },
       "detectors": {
         "dynamics_residual": {
-          "n_episodes": 10,
-          "detection_rate": 0.5,
-          "median_latency_s": 4040.0,
-          "mean_latency_s": 8091.0,
+          "n_episodes": 30,
+          "detection_rate": 0.2667,
+          "median_latency_s": 3248.5,
+          "mean_latency_s": 4996.4,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.232
         },
         "geometry": {
-          "n_episodes": 10,
+          "n_episodes": 30,
           "detection_rate": 1.0,
-          "median_latency_s": 201.5,
-          "mean_latency_s": 207.2,
+          "median_latency_s": 159.5,
+          "mean_latency_s": 205.2,
+          "median_lead_time_s": null,
+          "caught_before_failure_rate": null,
+          "mean_false_alarms_per_hour": 0.0
+        },
+        "power_balance": {
+          "n_episodes": 30,
+          "detection_rate": 0.0,
+          "median_latency_s": null,
+          "mean_latency_s": null,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
           "mean_false_alarms_per_hour": 0.0
         },
         "random_control": {
-          "n_episodes": 10,
-          "detection_rate": 0.7,
-          "median_latency_s": 6438.0,
-          "mean_latency_s": 9169.6,
+          "n_episodes": 30,
+          "detection_rate": 0.5333,
+          "median_latency_s": 5703.5,
+          "mean_latency_s": 7462.3,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.126
+          "mean_false_alarms_per_hour": 0.105
         }
       }
     },
@@ -100,20 +123,20 @@
       },
       "mission": {
         "survival_rate": 1.0,
-        "mean_reward": 30.904
+        "mean_reward": 32.108
       },
       "detectors": {
         "dynamics_residual": {
-          "n_episodes": 10,
-          "detection_rate": 0.9,
-          "median_latency_s": 3726.0,
-          "mean_latency_s": 7933.8,
+          "n_episodes": 30,
+          "detection_rate": 0.8333,
+          "median_latency_s": 5794.0,
+          "mean_latency_s": 7046.5,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.232
         },
         "geometry": {
-          "n_episodes": 10,
+          "n_episodes": 30,
           "detection_rate": 0.0,
           "median_latency_s": null,
           "mean_latency_s": null,
@@ -121,14 +144,23 @@
           "caught_before_failure_rate": null,
           "mean_false_alarms_per_hour": 0.0
         },
-        "random_control": {
-          "n_episodes": 10,
-          "detection_rate": 0.4,
-          "median_latency_s": 10331.5,
-          "mean_latency_s": 10961.8,
+        "power_balance": {
+          "n_episodes": 30,
+          "detection_rate": 0.1667,
+          "median_latency_s": 20692.0,
+          "mean_latency_s": 19855.6,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.0
+        },
+        "random_control": {
+          "n_episodes": 30,
+          "detection_rate": 0.5333,
+          "median_latency_s": 10813.0,
+          "mean_latency_s": 12011.5,
+          "median_lead_time_s": null,
+          "caught_before_failure_rate": null,
+          "mean_false_alarms_per_hour": 0.147
         }
       }
     },
@@ -139,21 +171,21 @@
         "consistent": true
       },
       "mission": {
-        "survival_rate": 0.9,
-        "mean_reward": 33.559
+        "survival_rate": 0.9667,
+        "mean_reward": 37.042
       },
       "detectors": {
         "dynamics_residual": {
-          "n_episodes": 10,
-          "detection_rate": 0.5,
+          "n_episodes": 30,
+          "detection_rate": 0.3667,
           "median_latency_s": 3527.0,
-          "mean_latency_s": 7164.4,
+          "mean_latency_s": 7587.8,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.232
         },
         "geometry": {
-          "n_episodes": 10,
+          "n_episodes": 30,
           "detection_rate": 0.0,
           "median_latency_s": null,
           "mean_latency_s": null,
@@ -161,14 +193,23 @@
           "caught_before_failure_rate": null,
           "mean_false_alarms_per_hour": 0.0
         },
-        "random_control": {
-          "n_episodes": 10,
-          "detection_rate": 0.2,
-          "median_latency_s": 1850.5,
-          "mean_latency_s": 1850.5,
+        "power_balance": {
+          "n_episodes": 30,
+          "detection_rate": 0.8333,
+          "median_latency_s": 15113.0,
+          "mean_latency_s": 15704.7,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.0
+        },
+        "random_control": {
+          "n_episodes": 30,
+          "detection_rate": 0.6333,
+          "median_latency_s": 18099.0,
+          "mean_latency_s": 13546.1,
+          "median_lead_time_s": null,
+          "caught_before_failure_rate": null,
+          "mean_false_alarms_per_hour": 0.211
         }
       }
     },
@@ -179,21 +220,21 @@
         "consistent": false
       },
       "mission": {
-        "survival_rate": 0.9,
-        "mean_reward": 33.526
+        "survival_rate": 0.9333,
+        "mean_reward": 36.207
       },
       "detectors": {
         "dynamics_residual": {
-          "n_episodes": 10,
-          "detection_rate": 0.6,
-          "median_latency_s": 7413.5,
-          "mean_latency_s": 7113.2,
+          "n_episodes": 30,
+          "detection_rate": 0.5667,
+          "median_latency_s": 13107.0,
+          "mean_latency_s": 9755.9,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.253
+          "mean_false_alarms_per_hour": 0.232
         },
         "geometry": {
-          "n_episodes": 10,
+          "n_episodes": 30,
           "detection_rate": 0.0,
           "median_latency_s": null,
           "mean_latency_s": null,
@@ -201,14 +242,23 @@
           "caught_before_failure_rate": null,
           "mean_false_alarms_per_hour": 0.0
         },
-        "random_control": {
-          "n_episodes": 10,
-          "detection_rate": 0.3,
-          "median_latency_s": 14299.0,
-          "mean_latency_s": 15260.7,
+        "power_balance": {
+          "n_episodes": 30,
+          "detection_rate": 0.8667,
+          "median_latency_s": 14715.5,
+          "mean_latency_s": 15263.6,
           "median_lead_time_s": null,
           "caught_before_failure_rate": null,
-          "mean_false_alarms_per_hour": 0.063
+          "mean_false_alarms_per_hour": 0.0
+        },
+        "random_control": {
+          "n_episodes": 30,
+          "detection_rate": 0.4667,
+          "median_latency_s": 8856.0,
+          "mean_latency_s": 10508.3,
+          "median_lead_time_s": null,
+          "caught_before_failure_rate": null,
+          "mean_false_alarms_per_hour": 0.147
         }
       }
     }

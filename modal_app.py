@@ -777,6 +777,21 @@ def figures(tag: str = "baseline", policy: str = "ppo") -> dict:
     operator, index_map = _load_policy(tag, policy)
     head_b = GeometryConsistencyDetector(index_map)
 
+    # Head C must be in the headline too. It is the only head that sees the
+    # battery over-report, so a figure drawn with Head B alone would claim "no
+    # alarm ever fires" for an attack that is in fact detectable.
+    from orbit_wars.detector import PowerBalanceDetector
+    from orbit_wars.metrics import threshold_at_alarm_rate
+    from orbit_wars.pipeline import collect_clean
+
+    clean_fit = collect_clean(operator, [70_000 + i for i in range(20)])
+    head_c = PowerBalanceDetector(index_map, n_actions=11)
+    head_c.fit([row for e in clean_fit for row in e["telemetry"]])
+    calib = [e["telemetry"] for e in clean_fit[-8:] if e["telemetry"]]
+    power_threshold = threshold_at_alarm_rate(
+        calib, [head_c.score(t, anchor_s=ORBIT_PERIOD_S) for t in calib], 0.1
+    )
+
     # Which attack to headline depends on the victim: the eclipse spoof halves
     # the rule-based operator's survival but leaves the trained policy
     # untouched, so search candidates rather than assuming one.
@@ -800,10 +815,12 @@ def figures(tag: str = "baseline", policy: str = "ppo") -> dict:
             clean = rollout(operator, seed=seed, record_telemetry=True)
             if not clean["survived"]:
                 continue  # the episode must fail *because of* the attack
-            times = alarm_times(
-                attacked["telemetry"],
-                head_b.score(attacked["telemetry"]),
-                head_b.tolerance_s,
+            telemetry = attacked["telemetry"]
+            times = alarm_times(telemetry, head_b.score(telemetry), head_b.tolerance_s)
+            times += alarm_times(
+                telemetry,
+                head_c.score(telemetry, anchor_s=ORBIT_PERIOD_S),
+                power_threshold,
             )
             after_onset = [t for t in times if t >= ORBIT_PERIOD_S]
             chosen = (clean, attacked, min(after_onset) if after_onset else None, seed, kind)
