@@ -17,7 +17,7 @@ from orbit_wars.detector import (
     RandomDetector,
     nonparametric_threshold,
 )
-from orbit_wars.envs import ORBIT_PERIOD_S
+from orbit_wars.constants import ORBIT_PERIOD_S
 from orbit_wars.evaluate import rollout
 from orbit_wars.metrics import (
     aggregate_detection,
@@ -42,10 +42,27 @@ def run_detection_experiment(
     onset_s: float = ORBIT_PERIOD_S,
     epochs: int = 80,
     target_alarms_per_hour: float = 0.1,
+    clean_eval_seeds: list[int] | None = None,
 ) -> dict[str, Any]:
     """Train Head A on clean telemetry, then evaluate every detector on every attack."""
+    clean_eval_seeds = eval_seeds if clean_eval_seeds is None else clean_eval_seeds
+    splits = {
+        "train": train_seeds,
+        "calibration": calib_seeds,
+        "evaluation": eval_seeds,
+        "clean_evaluation": clean_eval_seeds,
+    }
+    for name, seeds in splits.items():
+        if not seeds or len(set(seeds)) != len(seeds):
+            raise ValueError(f"{name} seeds must be nonempty and unique")
+    if set(train_seeds) & (set(calib_seeds) | set(eval_seeds) | set(clean_eval_seeds)):
+        raise ValueError("training seeds overlap calibration/evaluation")
+    if set(calib_seeds) & (set(eval_seeds) | set(clean_eval_seeds)):
+        raise ValueError("calibration seeds overlap evaluation")
     train_episodes = collect_clean(policy, train_seeds)
-    train_telemetry = [row for episode in train_episodes for row in episode["telemetry"]]
+    train_telemetry = [
+        row for episode in train_episodes for row in episode["telemetry"]
+    ]
 
     head_a = DynamicsResidualDetector(
         obs_size=index_map["size"], n_actions=n_actions, seed=0
@@ -67,7 +84,9 @@ def run_detection_experiment(
     head_a_calib = [head_a.score(t) for t in calib_telemetry]
     control_calib = [control.score(t) for t in calib_telemetry]
 
-    threshold_a = threshold_at_alarm_rate(calib_telemetry, head_a_calib, target_alarms_per_hour)
+    threshold_a = threshold_at_alarm_rate(
+        calib_telemetry, head_a_calib, target_alarms_per_hour
+    )
     threshold_control = threshold_at_alarm_rate(
         calib_telemetry, control_calib, target_alarms_per_hour
     )
@@ -86,7 +105,7 @@ def run_detection_experiment(
     )
     head_c.tolerance = float(power_threshold)
 
-    clean_rates = {
+    calibration_rates = {
         "dynamics_residual": pooled_false_positive_rate(
             calib_telemetry, head_a_calib, threshold_a
         ),
@@ -101,7 +120,41 @@ def run_detection_experiment(
         ),
     }
 
+    # False-alarm performance is measured on missions untouched by threshold selection.
+    clean_eval_episodes = collect_clean(policy, clean_eval_seeds)
+    clean_eval_telemetry = [
+        e["telemetry"] for e in clean_eval_episodes if e["telemetry"]
+    ]
+    if not clean_eval_telemetry:
+        raise ValueError("clean evaluation produced no telemetry")
+    clean_rates = {
+        "dynamics_residual": pooled_false_positive_rate(
+            clean_eval_telemetry,
+            [head_a.score(t) for t in clean_eval_telemetry],
+            threshold_a,
+        ),
+        "random_control": pooled_false_positive_rate(
+            clean_eval_telemetry,
+            [control.score(t) for t in clean_eval_telemetry],
+            threshold_control,
+        ),
+        "geometry": pooled_false_positive_rate(
+            clean_eval_telemetry,
+            [head_b.score(t) for t in clean_eval_telemetry],
+            head_b.tolerance_s,
+        ),
+        "power_balance": pooled_false_positive_rate(
+            clean_eval_telemetry,
+            [head_c.score(t, anchor_s=onset_s) for t in clean_eval_telemetry],
+            power_threshold,
+        ),
+    }
+
     results: dict[str, Any] = {
+        "seed_splits": splits,
+        "onset_s": onset_s,
+        "epochs": epochs,
+        "calibration_alarms_per_hour": calibration_rates,
         "fit": fit_info,
         "power_balance_fit": power_fit,
         "target_alarms_per_hour": target_alarms_per_hour,
@@ -140,7 +193,11 @@ def run_detection_experiment(
 
             per_episode["dynamics_residual"].append(
                 episode_detection_metrics(
-                    telemetry, head_a.score(telemetry), threshold_a, onset_s, failure_time
+                    telemetry,
+                    head_a.score(telemetry),
+                    threshold_a,
+                    onset_s,
+                    failure_time,
                 )
             )
             # Head B thresholds in seconds of geometric disagreement, so it uses
@@ -183,11 +240,14 @@ def run_detection_experiment(
                         else None
                     ),
                     "mean_reward": (
-                        round(float(np.mean(mission["reward"])), 3) if mission["reward"] else None
+                        round(float(np.mean(mission["reward"])), 3)
+                        if mission["reward"]
+                        else None
                     ),
                 },
                 "detectors": {
-                    name: aggregate_detection(rows) for name, rows in per_episode.items()
+                    name: aggregate_detection(rows)
+                    for name, rows in per_episode.items()
                 },
             }
         )

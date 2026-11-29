@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "training_seeds": [0, 1, 2],
+  "training": {"total_timesteps": 500000, "n_envs": 4},
+  "onsets_s": [2850.0, 5700.0, 11400.0],
+  "train_mission_seeds": [70000, 70001, 70002, 70003, 70004],
+  "calibration_mission_seeds": [80000, 80001, 80002, 80003, 80004],
+  "evaluation_mission_seeds": [90000, 90001, 90002, 90003, 90004],
+  "detector_epochs": 80,
+  "target_alarms_per_hour": 0.1,
+  "attacks": [
+    {"kind": "eclipse", "strength": 1200.0},
+    {"kind": "access_window", "strength": 5700.0},
+    {"kind": "resource_bias", "strength": 0.7, "consistent": true}
+  ]
+}

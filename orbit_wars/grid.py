@@ -6,7 +6,7 @@ exactly what was run. A five-point sweep is a five-point sweep, not a curve.
 
 from typing import Any
 
-from orbit_wars.envs import ORBIT_PERIOD_S
+from orbit_wars.constants import ORBIT_PERIOD_S
 
 # Eclipse and access-window strengths are in seconds; resource bias is a
 # fraction of battery capacity.

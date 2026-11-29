@@ -17,11 +17,7 @@ from bsk_rl import act, data, obs, sats, scene
 from bsk_rl.sim import dyn, fsw
 from bsk_rl.utils.orbital import random_orbit
 
-# One low-Earth orbit is ~95 minutes. Episodes run five orbits so the agent has
-# to survive several eclipse cycles rather than coasting on its initial charge.
-ORBIT_PERIOD_S = 5700.0
-N_ORBITS = 5
-EPISODE_SECONDS = ORBIT_PERIOD_S * N_ORBITS
+from orbit_wars.constants import EPISODE_SECONDS, N_ORBITS, ORBIT_PERIOD_S
 
 N_AHEAD_IMAGE = 8
 N_AHEAD_OBSERVE = 8
