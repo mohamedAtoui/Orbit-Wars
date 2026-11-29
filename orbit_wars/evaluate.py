@@ -10,7 +10,7 @@ from typing import Any, Callable, Protocol
 
 import numpy as np
 
-from orbit_wars.envs import EPISODE_SECONDS, make_env
+from orbit_wars.constants import EPISODE_SECONDS
 
 
 class Policy(Protocol):
@@ -43,6 +43,8 @@ def rollout(
             the policy sees it; the environment's true state is untouched.
         record_telemetry: Record per-step traces for detector training.
     """
+    from orbit_wars.envs import make_env
+
     env = make_env(seed=seed, **(env_kwargs or {}))
     clean_observation, _ = env.reset(seed=seed)
     unwrapped = env.unwrapped

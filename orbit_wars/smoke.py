@@ -9,11 +9,13 @@ from typing import Any
 
 import numpy as np
 
-from orbit_wars.envs import EPISODE_SECONDS, make_env, observation_index_map
+from orbit_wars.constants import EPISODE_SECONDS
 from orbit_wars.policies import HeuristicOperator
 
 
 def run_smoke(n_steps: int = 100, seed: int = 0) -> dict[str, Any]:
+    from orbit_wars.envs import make_env, observation_index_map
+
     report: dict[str, Any] = {}
 
     env = make_env(seed=seed)
@@ -68,7 +70,9 @@ def run_smoke(n_steps: int = 100, seed: int = 0) -> dict[str, Any]:
     # not truncated, so survival is judged on the satellite still being alive.
     report["episode_survived"] = bool(env.unwrapped.satellite.is_alive())
     report["sim_time_reached_s"] = round(float(env.unwrapped.simulator.sim_time), 1)
-    report["seconds_per_step_alive"] = round(report["episode_wall_s"] / max(episode_steps, 1), 4)
+    report["seconds_per_step_alive"] = round(
+        report["episode_wall_s"] / max(episode_steps, 1), 4
+    )
     env.close()
 
     return report
@@ -77,4 +81,36 @@ def run_smoke(n_steps: int = 100, seed: int = 0) -> dict[str, Any]:
 if __name__ == "__main__":
     import json
 
-    print(json.dumps(run_smoke(), indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--offline", action="store_true", help="pure attack/metric checks, no Basilisk"
+    )
+    args = parser.parse_args()
+    if args.offline:
+        from orbit_wars.attacks import ResourceBiasSpoof
+        from orbit_wars.metrics import threshold_at_alarm_rate
+
+        index = {"index": {"sat_props.battery_charge_fraction": 0}}
+        attack = ResourceBiasSpoof(index, strength=0.2, onset_s=100)
+        observation = np.array([0.4])
+        assert np.array_equal(attack(observation, 99), observation)
+        assert np.allclose(attack(observation, 100), [0.6])
+        assert np.array_equal(observation, [0.4])
+        telemetry = [[{"t": i * 60, "dt": 60} for i in range(10)]]
+        threshold = threshold_at_alarm_rate(telemetry, [np.arange(10)], 0)
+        assert not np.any(np.arange(10) > threshold)
+        print(
+            json.dumps(
+                {
+                    "mode": "offline",
+                    "attack_onset": "passed",
+                    "input_immutable": "passed",
+                    "zero_alarm_budget": "passed",
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(json.dumps(run_smoke(), indent=2))

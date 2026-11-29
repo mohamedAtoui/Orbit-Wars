@@ -24,7 +24,7 @@ from typing import Any
 
 import numpy as np
 
-from orbit_wars.envs import ORBIT_PERIOD_S
+from orbit_wars.constants import ORBIT_PERIOD_S
 
 
 class ObservationSpoof:
